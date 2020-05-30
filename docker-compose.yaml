@@ -1,0 +1,12 @@
+version: '3'
+services:
+  prasn-patra:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: prasn-patra:dev-latest
+    environment:
+      - BUILD_ENV=dev
+      - OPENAPI_PREFIX=
+    ports:
+      - 8005:5000

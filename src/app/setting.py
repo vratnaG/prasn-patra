@@ -1,0 +1,3 @@
+APP_NAME="PRASN PATRA"
+APP_DESCRIPTION="API for managing Question Papers"
+APP_VERSION="0.0.1"
