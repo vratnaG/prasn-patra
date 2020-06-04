@@ -1,0 +1,3 @@
+# contains all development and test related packages only
+pytest
+requests
