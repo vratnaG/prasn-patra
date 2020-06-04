@@ -1,0 +1,121 @@
+from typing import Dict, FrozenSet, List, Optional, Sequence, Set, Tuple, Union
+from enum import Enum, IntEnum
+from pydantic import BaseModel, ValidationError, validator, root_validator
+from datetime import datetime
+
+
+class QuizType(str, Enum):
+    quiz = 'quiz'
+    form = 'form'
+
+
+class QuestionType(str, Enum):
+    single_select_mcq = 'single-select-mcq'
+    multi_select_mcq = 'multi-select-mcq'
+    date = 'date'
+    input_number = 'input-number'
+    input_text = 'input-text'
+
+
+class DataType(str, Enum):
+    image = 'image'
+    text = 'text'
+    video = 'video'
+
+
+class UpdatePolicy(str, Enum):
+    eval_taken = 'eval-taken'
+    reset_taken = 'reset-taken'
+    no_change = 'no-change'
+
+
+class EvaluationScheme(BaseModel):
+    negMarkFraction: float = 0
+    partialScore: bool = False
+    maxScore: float = 1
+
+
+class BodyItem(BaseModel):
+    type: DataType
+    data: str
+
+
+class DescriptionBody(BaseModel):
+    text: str = None
+    attachments: List[BodyItem] = None
+    # @root_validator(pre=True)
+    # def text_not_None(cls, values):
+    #     print (values)
+    #     return values
+    #     # if not v[0].optionDescription.text \
+    #     #         and not v[0].optionDescription.attachments \
+    #     #         and values['type'] not in ['input-text', 'input-number', 'date']:
+    #     #     raise ValueError('text or attachment is required')
+    #     # return v
+
+
+class Option(BaseModel):
+    id: int
+    optionDescription: DescriptionBody
+    correctAnswer: str = None
+    optionSpeech: str = None
+
+
+class Question(BaseModel):
+    id: int
+    type: QuestionType
+    questionSpeech: str = None
+    questionDescription: DescriptionBody
+    options: List[Option]
+    answerDescription: List[BodyItem] = None
+
+    @validator('options')
+    def option_description_not_none(cls, v, values, **kwargs):
+        for i, x in enumerate(v):
+            if not x.optionDescription.text \
+                    and not x.optionDescription.attachments \
+                    and values['type'] not in ['input-text', 'input-number', 'date']:
+                raise ValueError('option[{}] text or attachment is required'.format(i))
+        return v
+
+
+class Quiz(BaseModel):
+    code: str = None
+    language: str
+    logo: str = None
+    title: str
+    subtitle: str = None
+    type: QuizType
+    maxTimeSec: int = 0
+    protected: Optional[str]
+    shuffle: bool = False
+    autoEvaluate: bool = False
+    questions: List[Question]
+
+
+class QuizBank(BaseModel):
+    quiz: Quiz
+    published: bool = False
+    expire: datetime = None
+    scheduledResult: datetime = None
+
+
+class UpdateQuiz(BaseModel):
+    updatePolicy: UpdatePolicy
+    quiz: Quiz
+
+
+class Answer(BaseModel):
+    questionId: int
+    selectedOption: Option
+
+
+class AnswerSheet(BaseModel):
+    quizId: str
+    language: str
+    answers: List[Answer]
+
+
+class Instructions(BaseModel):
+    quizId: str
+    instructions: DescriptionBody

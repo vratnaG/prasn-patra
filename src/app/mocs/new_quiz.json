@@ -1,0 +1,193 @@
+{
+    "quiz": {
+        "language": "English",
+        "logo": "logo-url",
+        "title": "Aptitude :: Problems on Trains",
+        "subtitle": "Exercise :: Problems on Trains - General Questions",
+        "type": "quiz",
+        "maxTimeSec": 1800,
+        "protected": null,
+        "shuffle": false,
+        "autoEvaluate": false,
+        "questions": [
+            {
+                "id": 1,
+                "type": "single-select-mcq",
+                "questionDescription": {
+                    "text": "A train running at the speed of 60 km/hr crosses a pole in 9 seconds. What is the length of the train?",
+                    "attachments": null
+                },
+                "options": [
+                    {
+                        "id": 1,
+                        "optionDescription": {
+                            "text": "120 metres",
+                            "attachments": null
+                        },
+                        "correctAnswer": "no",
+                        "optionSpeech": null
+                    },
+                    {
+                        "id": 2,
+                        "optionDescription": {
+                            "text": "130 metres",
+                            "attachments": null
+                        },
+                        "correctAnswer": "no",
+                        "optionSpeech": null
+                    },
+                    {
+                        "id": 3,
+                        "optionDescription": {
+                            "text": "130 metres",
+                            "attachments": null
+                        },
+                        "correctAnswer": "no",
+                        "optionSpeech": null
+                    },
+                    {
+                        "id": 4,
+                        "optionDescription": {
+                            "text": "150 metres",
+                            "attachments": null
+                        },
+                        "correctAnswer": "yes",
+                        "optionSpeech": null
+                    }
+                ],
+                "evaluationScheme": {
+                    "negMarkingFraction": 0.25,
+                    "partialScore": false,
+                    "maxScore": 1,
+                    "maxTimeSec": 0
+                },
+                "questionSpeech": "url"
+            },
+            {
+                "id": 2,
+                "type": "multi-select-mcq",
+                "questionDescription": {
+                    "text": "Select animals.",
+                    "attachments": null
+                },
+                "options": [
+                    {
+                        "id": 1,
+                        "optionDescription": {
+                            "text": "Cow",
+                            "attachments": [
+                                {
+                                    "type": "image",
+                                    "data": "https://www.google.com/imgres?imgurl=https%3A%2F%2Fus.123rf.com%2F450wm%2Fwektorygrafika%2Fwektorygrafika1806%2Fwektorygrafika180600136%2F103581244-stock-vector-cartoon-female-cow-cute-design-isolated-on-white-background.jpg%3Fver%3D6&imgrefurl=https%3A%2F%2Fwww.123rf.com%2Fclipart-vector%2Ffunny_cow.html&tbnid=KcBZc7hjBKLNcM&vet=12ahUKEwibu7eBi97pAhX0HrcAHfrFAMUQMygDegUIARCAAg..i&docid=hugEQg1IMJG-cM&w=450&h=379&q=cow%20image&hl=en&ved=2ahUKEwibu7eBi97pAhX0HrcAHfrFAMUQMygDegUIARCAAg"
+                                }
+                            ]
+                        },
+                        "correctAnswer": "yes",
+                        "optionSpeech": null
+                    },
+                    {
+                        "id": 2,
+                        "optionDescription": {
+                            "text": "Dog",
+                            "attachments": [
+                                {
+                                    "type": "image",
+                                    "data": "https://www.google.com/imgres?imgurl=https%3A%2F%2Fhips.hearstapps.com%2Fhmg-prod.s3.amazonaws.com%2Fimages%2Fdog-puppy-on-garden-royalty-free-image-1586966191.jpg&imgrefurl=https%3A%2F%2Fwww.goodhousekeeping.com%2Flife%2Fpets%2Fg4531%2Fcutest-dog-breeds%2F&tbnid=k9xReEDKDkeNKM&vet=12ahUKEwiOqbqri97pAhWz03MBHf2gAUQQMygAegUIARCUAg..i&docid=2r6Arj4-hBjhNM&w=1999&h=1499&q=dog%20image&hl=en&ved=2ahUKEwiOqbqri97pAhWz03MBHf2gAUQQMygAegUIARCUAg"
+                                }
+                            ]
+                        },
+                        "correctAnswer": "yes",
+                        "optionSpeech": null
+                    },
+                    {
+                        "id": 3,
+                        "optionDescription": {
+                            "text": "Car",
+                            "attachments": [
+                                {
+                                    "type": "image",
+                                    "data": "https://www.google.com/imgres?imgurl=https%3A%2F%2Fhips.hearstapps.com%2Fhmg-prod.s3.amazonaws.com%2Fimages%2Fdog-puppy-on-garden-royalty-free-image-1586966191.jpg&imgrefurl=https%3A%2F%2Fwww.goodhousekeeping.com%2Flife%2Fpets%2Fg4531%2Fcutest-dog-breeds%2F&tbnid=k9xReEDKDkeNKM&vet=12ahUKEwiOqbqri97pAhWz03MBHf2gAUQQMygAegUIARCUAg..i&docid=2r6Arj4-hBjhNM&w=1999&h=1499&q=dog%20image&hl=en&ved=2ahUKEwiOqbqri97pAhWz03MBHf2gAUQQMygAegUIARCUAg"
+                                }
+                            ]
+                        },
+                        "correctAnswer": "no",
+                        "optionSpeech": null
+                    },
+                    {
+                        "id": 4,
+                        "optionDescription": {
+                            "text": "Box",
+                            "attachments": [
+                                {
+                                    "type": "image",
+                                    "data": "https://www.google.com/imgres?imgurl=https%3A%2F%2Fhips.hearstapps.com%2Fhmg-prod.s3.amazonaws.com%2Fimages%2Fdog-puppy-on-garden-royalty-free-image-1586966191.jpg&imgrefurl=https%3A%2F%2Fwww.goodhousekeeping.com%2Flife%2Fpets%2Fg4531%2Fcutest-dog-breeds%2F&tbnid=k9xReEDKDkeNKM&vet=12ahUKEwiOqbqri97pAhWz03MBHf2gAUQQMygAegUIARCUAg..i&docid=2r6Arj4-hBjhNM&w=1999&h=1499&q=dog%20image&hl=en&ved=2ahUKEwiOqbqri97pAhWz03MBHf2gAUQQMygAegUIARCUAg"
+                                }
+                            ]
+                        },
+                        "correctAnswer": "yes",
+                        "optionSpeech": null
+                    }
+                ],
+                "evaluationScheme": {
+                    "negMarkingFraction": 0,
+                    "partialScore": true,
+                    "maxScore": 1,
+                    "maxTimeSec": 0
+                },
+                "questionSpeech": "url"
+            },
+            {
+                "id": 3,
+                "type": "input-number",
+                "questionDescription": {
+                    "text": "Area of a circle of radius 20 cm? Answer must be 2 digit round off in cm2",
+                    "attachments": null
+                },
+                "options": [
+                    {
+                        "id": 1,
+                        "optionDescription": {
+                            "text": null,
+                            "attachments": null
+                        },
+                        "correctAnswer": "80.67",
+                        "optionSpeech": null
+                    }
+                ],
+                "evaluationScheme": {
+                    "negMarkingFraction": 0,
+                    "partialScore": false,
+                    "maxScore": 1,
+                    "maxTimeSec": 0
+                },
+                "questionSpeech": "url"
+            },
+            {
+                "id": 4,
+                "type": "date",
+                "questionDescription": {
+                    "text": "Area of a circle of radius 20 cm? Answer must be 2 digit round off in cm2",
+                    "attachments": null
+                },
+                "options": [
+                    {
+                        "id": 1,
+                        "optionDescription": {
+                            "text": null,
+                            "attachments": null
+                        },
+                        "correctAnswer": "20-06-2020",
+                        "optionSpeech": null
+                    }
+                ],
+                "evaluationScheme": {
+                    "negMarkingFraction": 0,
+                    "partialScore": false,
+                    "maxScore": 1,
+                    "maxTimeSec": 0
+                },
+                "questionSpeech": "url"
+            }
+        ]
+    }
+}
