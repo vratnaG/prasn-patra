@@ -7,7 +7,8 @@ class InvalidQuizId(Exception):
 
 
 class DoesNotExist(Exception):
-    pass
+    def __str__(self):
+        return "No such item exist"
 
 
 class OperationNotPossible(Exception):

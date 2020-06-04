@@ -59,3 +59,7 @@ def test_delete_quiz1(test_client):
     response = test_client.delete(url='/prasn-patra/user/2333222/quizbank/1e2e2e123e21')
     assert response.status_code == 400
 
+# def test_add_quiz_quizbank():
+#     response = test_client.post(url='/prasn-patra/user/2333222/quizbank/1e2e2e123e21'
+#                                 json={})
+#     assert response.status_code == 400

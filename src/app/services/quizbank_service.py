@@ -2,22 +2,9 @@ from ..models.db_models import QuizBank, Quiz, Language, Result
 from uuid import uuid4
 from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist
 from ..exceptions.service_exceptions import OperationNotPossible
-from ..utils.mongo_utils import convert_dict_to_update
-
-class QuizProcessor:
-    def __init__(self, quiz):
-        self.quiz = quiz
-        self.eval_result = None
-
-    def evaluate(self, answer):
-        self.eval_result = 'processing ...'
-        pass
-
-    def result(self):
-        return self.eval_result
 
 
-class PrasnPatra:
+class QuizBankService:
 
     @classmethod
     def create_quiz(cls, user_id, quiz_bank):
@@ -102,4 +89,4 @@ class PrasnPatra:
         if not quiz:
             raise DoesNotExist
         quiz.update(deleted=True)
-        return "Quiz deleted"
+        return "Removed from Quiz Bank!"

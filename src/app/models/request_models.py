@@ -43,15 +43,6 @@ class BodyItem(BaseModel):
 class DescriptionBody(BaseModel):
     text: str = None
     attachments: List[BodyItem] = None
-    # @root_validator(pre=True)
-    # def text_not_None(cls, values):
-    #     print (values)
-    #     return values
-    #     # if not v[0].optionDescription.text \
-    #     #         and not v[0].optionDescription.attachments \
-    #     #         and values['type'] not in ['input-text', 'input-number', 'date']:
-    #     #     raise ValueError('text or attachment is required')
-    #     # return v
 
 
 class Option(BaseModel):
@@ -116,6 +107,11 @@ class AnswerSheet(BaseModel):
     answers: List[Answer]
 
 
-class Instructions(BaseModel):
+class Instructions(DescriptionBody):
+    pass
+
+
+class QuizShelf(BaseModel):
     quizId: str
-    instructions: DescriptionBody
+    favourite: bool = False
+    deleted: bool = False

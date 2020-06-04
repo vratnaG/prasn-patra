@@ -1,7 +1,6 @@
-import uvicorn
 from fastapi import FastAPI
-from .setting import APP_NAME, APP_DESCRIPTION, APP_VERSION
-from .apis import core_api, prasn_patra_api
+from .setting import APP_NAME, APP_DESCRIPTION, APP_VERSION, API_PREFIX
+from .apis import core_api, quizshelf_api, quizbank_api, quizeval_api
 from .connections import connect_mongodb
 
 db = connect_mongodb()
@@ -20,7 +19,18 @@ app.include_router(
 )
 
 app.include_router(
-    prasn_patra_api.router,
-    prefix="/prasn-patra",
-    tags=["Prasn Patra"],
+    quizbank_api.router,
+    prefix=API_PREFIX,
+    tags=["Quiz Bank"],
+)
+app.include_router(
+    quizshelf_api.router,
+    prefix=API_PREFIX,
+    tags=["Quiz Shelf"],
+)
+
+app.include_router(
+    quizeval_api.router,
+    prefix=API_PREFIX,
+    tags=["Quiz Evaluate | Instructions"],
 )

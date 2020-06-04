@@ -1,0 +1,41 @@
+{
+    "id": "5ed8faec12fa3a8cc42d376c",
+    "quiz": {
+        "code": "fbf04e48-0adf-4500-b627-853362288fe5",
+        "language": "English",
+        "logo": "logo-url",
+        "title": "Aptitude :: Problems on Trains",
+        "subtitle": "Exercise :: Problems on Trains - General Questions",
+        "type": "quiz",
+        "maxTimeSec": 1800,
+        "protected": null,
+        "shuffle": false,
+        "autoEvaluate": false,
+        "questions": [
+            {
+                "id": 3,
+                "type": "input-number",
+                "questionSpeech": "url",
+                "questionDescription": {
+                    "text": "Area of a circle of radius 20 cm? Answer must be 2 digit round off in cm2",
+                    "attachments": null
+                },
+                "options": [
+                    {
+                        "id": 1,
+                        "optionDescription": {
+                            "text": null,
+                            "attachments": null
+                        },
+                        "correctAnswer": "80.67",
+                        "optionSpeech": null
+                    }
+                ],
+                "answerDescription": null
+            }
+        ]
+    },
+    "published": false,
+    "expire": null,
+    "scheduledResult": null
+}
