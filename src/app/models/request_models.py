@@ -35,14 +35,14 @@ class EvaluationScheme(BaseModel):
     maxScore: float = 1
 
 
-class BodyItem(BaseModel):
+class Attachment(BaseModel):
     type: DataType
     data: str
 
 
 class DescriptionBody(BaseModel):
     text: str = None
-    attachments: List[BodyItem] = None
+    attachments: List[Attachment] = None
 
 
 class Option(BaseModel):
@@ -58,8 +58,8 @@ class Question(BaseModel):
     questionSpeech: str = None
     questionDescription: DescriptionBody
     options: List[Option]
-    answerDescription: List[BodyItem] = None
-
+    answerDescription: List[Attachment] = None
+    evaluationScheme: EvaluationScheme
     @validator('options')
     def option_description_not_none(cls, v, values, **kwargs):
         for i, x in enumerate(v):
@@ -68,6 +68,26 @@ class Question(BaseModel):
                     and values['type'] not in ['input-text', 'input-number', 'date']:
                 raise ValueError('option[{}] text or attachment is required'.format(i))
         return v
+
+
+class Section(BaseModel):
+    id: int
+    description: DescriptionBody
+    questions: List[Question]
+
+
+# class Quiz(BaseModel):
+#     code: str = None
+#     language: str
+#     logo: str = None
+#     title: str
+#     subtitle: str = None
+#     type: QuizType
+#     maxTimeSec: int = 0
+#     protected: Optional[str]
+#     shuffle: bool = False
+#     autoEvaluate: bool = False
+#     questions: List[Question]
 
 
 class Quiz(BaseModel):
@@ -81,7 +101,7 @@ class Quiz(BaseModel):
     protected: Optional[str]
     shuffle: bool = False
     autoEvaluate: bool = False
-    questions: List[Question]
+    sections: List[Section]
 
 
 class QuizBank(BaseModel):
@@ -98,16 +118,14 @@ class UpdateQuiz(BaseModel):
 
 class Answer(BaseModel):
     questionId: int
-    selectedOption: Option
+    selectedOptions: List[Union[int, str]]
 
 
 class AnswerSheet(BaseModel):
-    quizId: str
-    language: str
-    answers: List[Answer]
+    pass
 
 
-class Instructions(DescriptionBody):
+class Instruction(DescriptionBody):
     pass
 
 
@@ -115,3 +133,13 @@ class QuizShelf(BaseModel):
     quizId: str
     favourite: bool = False
     deleted: bool = False
+
+
+class Tag(BaseModel):
+    tags: List[str]
+
+
+class Language(BaseModel):
+    code: str
+    name: str
+    displayNmae: str

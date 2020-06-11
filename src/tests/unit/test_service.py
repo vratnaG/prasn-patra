@@ -1,15 +1,76 @@
+from src.app.services.tags_service import TagsService
+from src.app.services.quizbank_service import QuizBankService
+from src.app.services.instruct_service import InstructionService
+from src.app.services.quizeval_service import QuizProcessor
+from src.app.utils.utils import mocs_file_json
+from src.app.models.request_models import Tag, QuizBank, Instruction, Attachment
+
+
+class Store:
+    def __init__(self):
+        self.USER_ID = "anand.ratna"
+        self.QUIZ_ID = None
+        self.TAGS = ['Maths', 'phy']
+        self.INSTRUCTIONS = {"text": "Do this", "attachments": None}
+        # self.QUIZ_ANS = mocs_file_json('')
+
+
+store = Store()
+
 
 def test_create_quiz():
-    assert True
+    quiz = QuizBank(**mocs_file_json('new_quiz'))
+    result = QuizBankService.create_quiz(store.USER_ID, quiz)
+    store.QUIZ_ID = result['id']
+    assert quiz.quiz.title == result['title']
 
 
-def test_update_quiz():
-    assert True
+def test_create_instr():
+    inst = Instruction(**store.INSTRUCTIONS)
+    InstructionService.create_instruction_to_quiz(store.USER_ID, store.QUIZ_ID, inst)
 
 
-def test_submit_quiz():
-    assert True
+def test_get_instr():
+
+    inst = InstructionService.get_instruction_from_quiz(store.QUIZ_ID)
+
+    assert dict(inst) == store.INSTRUCTIONS
 
 
-def test_quiz_shelf():
-    assert True
+def test_update_instr():
+
+    inst = Instruction(**store.INSTRUCTIONS)
+    inst.attachments = Attachment(type="text", data="data")
+    InstructionService.update_instruction_to_quiz(store.USER_ID, store.QUIZ_ID, inst)
+
+    res_tag = InstructionService.get_instruction_from_quiz(store.QUIZ_ID)
+
+    assert res_tag == dict(inst)
+
+
+def test_create_tag():
+    tag = Tag(tags=store.TAGS)
+    TagsService.create_tags_to_quiz(store.USER_ID, store.QUIZ_ID, tag)
+
+
+def test_get_tag():
+
+    tag = TagsService.get_tags_from_quiz(store.QUIZ_ID)
+
+    assert tag['tags'] == store.TAGS
+
+
+def test_update_tag():
+
+    tag = Tag(tags=(store.TAGS+['text']))
+
+    TagsService.update_tags_to_quiz(store.USER_ID, store.QUIZ_ID, tag)
+
+    res_tag = TagsService.get_tags_from_quiz(store.QUIZ_ID)
+
+    assert res_tag['tags'] == tag.tags
+
+# def test_evaluate(quiz_id):
+#     response = QuizProcessor(quiz_id, store
+#     pass
+

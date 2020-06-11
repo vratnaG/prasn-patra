@@ -1,5 +1,6 @@
+import json, datetime
 from mongoengine import *
-import json
+from .request_models import Language as PD_Language
 
 
 class Language(Document):
@@ -15,6 +16,12 @@ class Language(Document):
             "displayName": self.displayName
         }
 
+    def to_pydentic(self):
+
+        return PD_Language(code=self.code,
+                           name=self.name,
+                           displayName=self.displayName)
+
 
 class Quiz(DynamicDocument):
     code = StringField()
@@ -22,6 +29,7 @@ class Quiz(DynamicDocument):
     logo = StringField(null=True)
     title = StringField()
     subtitle = StringField(null=True)
+    sections = ListField(DictField())
 
     def to_dict(self):
         dict_data = json.loads(self.to_json())
@@ -37,6 +45,7 @@ class QuizBank(Document):
     expire = DateField(null=True)
     scheduledResult = DateField(null=True)
     deleted = BooleanField(default=False)
+    created = DateTimeField(default=datetime.datetime.utcnow())
 
     def to_dict(self):
         return {
@@ -62,8 +71,14 @@ class QuizBank(Document):
         }
 
 
-class Result(DynamicDocument):
+class QuizReport(DynamicDocument):
+    userId = StringField()
     quizBank = ReferenceField(QuizBank, dbref=True)
+    totalQuestion = IntField()
+    totalMarks = FloatField()
+    attempted = IntField()
+    correct = IntField()
+    report = DictField()
 
 
 class QuizShelf(Document):
@@ -71,7 +86,7 @@ class QuizShelf(Document):
     quiz = ReferenceField(QuizBank, dbref=True)
     completed = BooleanField()
     favourite = BooleanField()
-    result = ReferenceField(Result, dbref=True)
+    report = ReferenceField(QuizReport, null=True, dbref=True)
     deleted = BooleanField(default=False)
 
     def to_dict(self):
@@ -87,5 +102,19 @@ class QuizShelf(Document):
         }
 
 
-class Instructions(DynamicDocument):
+class Instruction(DynamicDocument):
     quiz = ReferenceField(QuizBank, dbref=True)
+    instructions = DictField()
+
+    def to_dict(self):
+        return self.instructions
+
+
+class Tags(Document):
+    quiz = ReferenceField(QuizBank, dbref=True)
+    tags = ListField(StringField())
+
+    def to_dict(self):
+        return {
+            "tags": self.tags
+        }

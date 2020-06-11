@@ -1,4 +1,4 @@
-from ..models.db_models import QuizBank, Quiz, Language, Result
+from ..models.db_models import QuizBank, Quiz, Language, QuizReport
 from uuid import uuid4
 from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist
 from ..exceptions.service_exceptions import OperationNotPossible
@@ -10,11 +10,12 @@ class QuizBankService:
     def create_quiz(cls, user_id, quiz_bank):
 
         #TODO: apply validation if quiz in diffrent language must have same no of qustions and options
-
+        quiz_bank = cls.refactor_question_ids(quiz_bank)
         quiz_bank_dict = quiz_bank.dict()
         lang = Language.objects().get(name=quiz_bank.quiz.language)
         quiz_bank_dict['quiz']['language'] = lang
         code = quiz_bank_dict['quiz']["code"]
+
         if code and Quiz.objects(code=code, language=lang):
             raise AlreadyExist
         if code and not Quiz.objects(code=code).first():
@@ -50,7 +51,8 @@ class QuizBankService:
         if not quiz or quiz.deleted:
             raise DoesNotExist
 
-        if Result.objects(quizBank=quiz_id):
+        # Quiz is already taken
+        if QuizReport.objects(quizBank=quiz_id):
             raise OperationNotPossible
 
         quiz_bank_dict = quiz_bank.dict()
@@ -60,14 +62,16 @@ class QuizBankService:
 
         if code and not Quiz.objects(code=code).first():
             raise InvalidQuizId
+
         quiz.quiz.delete()
-        quiz.quiz = Quiz(**quiz_bank_dict['quiz']).save()
+
         quiz.update(
             published=quiz_bank_dict['published'],
             expire=quiz_bank_dict['expire'],
             scheduledResult=quiz_bank_dict['scheduledResult']
         )
-
+        quiz.quiz = Quiz(**quiz_bank_dict['quiz']).save()
+        quiz.save()
         return quiz.to_dict()
 
     @classmethod
@@ -90,3 +94,18 @@ class QuizBankService:
             raise DoesNotExist
         quiz.update(deleted=True)
         return "Removed from Quiz Bank!"
+
+    @classmethod
+    def refactor_question_ids(cls, quiz):
+        qid = 0
+        for s, section in enumerate(quiz.quiz.sections):
+            section.id = s+1
+
+            for q, ques in enumerate(section.questions):
+                qid += 1
+                ques.id = qid
+
+                for o, option in enumerate(ques.options):
+
+                    option.id = o+1
+        return quiz

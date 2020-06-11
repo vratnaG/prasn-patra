@@ -1,10 +1,108 @@
+from ..models.db_models import QuizBank
+from ..utils.logger import logger
+from ..models.request_models import Quiz
+from ..models.response_models import QuestionStat
+
+
 class QuizProcessor:
-    def __init__(self, quiz):
-        self.quiz = quiz
-        self.eval_result = None
+    def __init__(self, quiz_id, answers):
+        self.type_input = ['input-number', 'input-text', 'date']
+        self.type_mcq = ['single-select-mcq', 'multi-select-mcq']
+        self.quiz = Quiz(**QuizBank.objects().get(id=quiz_id).quiz.to_dict())
+        self.answers_sheet = {}
+        self.report = {}
+        self.get_answer_sheet()
+        self.answers = answers
+        logger.error(self.answers)
 
-    def evaluate(self, answer):
-        self.eval_result = 'processing ...'
+        def correct_answers(options):
+            ans = []
+            for option in options:
+                if option.correctAnswer == 'yes':
+                    ans.append(option.id)
+            return ans
 
-    def result(self):
-        return self.eval_result
+        for section in self.quiz.sections:
+
+            for ques in section.questions:
+
+                self.report[ques.id] = QuestionStat(maxScore=ques.evaluationScheme.maxScore)
+
+                if ques.type in self.type_input:
+                    self.answers_sheet[ques.id] = [ques.options[0].correctAnswer]
+
+                if ques.type in self.type_mcq:
+                    self.answers_sheet[ques.id] = correct_answers(ques.options)
+            logger.info(self.answers_sheet)
+
+    def get_answer_sheet(self):
+        return self.answers_sheet
+
+    def eval_quiz(self):
+        total_score = 0
+        attempted = 0
+        correct = 0
+        partial_correct = 0
+        total_max_score = 0
+        for section in self.quiz.sections:
+            for ques in section.questions:
+                ans = self.answers.get(str(ques.id), None)
+                total_max_score += ques.evaluationScheme.maxScore
+                if ans:
+
+                    score = 0
+                    if ques.type in self.type_input:
+                        score = self.eval_single_type(ques, ans)
+                        total_score += score
+                    elif ques.type == 'single-select-mcq':
+                        score = self.eval_single_type(ques, ans)
+                        total_score += score
+                    elif ques.type == 'multi-select-mcq':
+                        score = self.eval_multi_mcq_type(ques, ans)
+                        total_score += score
+
+                    attempted += 1
+                    if score > 0:
+                        if ques.evaluationScheme.partialScore:
+                            partial_correct += 1
+                        else:
+                            correct += 1
+
+                    self.report[ques.id].attempted = True
+                    self.report[ques.id].score = score
+
+
+        return {
+            "totalScore": total_score,
+            "totalMaxScore": total_max_score,
+            "totalQuestion": len(self.answers_sheet),
+            "correct": correct,
+            "partialCorrect": partial_correct,
+            "attempted": attempted,
+            "unAttempted": len(self.answers_sheet)-attempted,
+            "questionWise": self.report
+        }
+
+    def eval_single_type(self, question, answer):
+
+        if self.answers_sheet[question.id] == answer:
+            return question.evaluationScheme.maxScore
+
+        if question.evaluationScheme != 0:
+            return - (question.evaluationScheme.maxScore * question.evaluationScheme.negMarkFraction)
+        return 0
+
+    def eval_multi_mcq_type(self, question, answer):
+
+        if self.answers_sheet[question.id] == answer:
+            return question.evaluationScheme.maxScore
+
+        if question.evaluationScheme.partialScore:
+            if set(answer) <= set(self.answers_sheet[question.id]):
+                total = len(self.answers_sheet[question.id])
+                correct_fraction = len(answer)
+                return (correct_fraction*question.evaluationScheme.maxScore)/total
+
+        if question.evaluationScheme != 0:
+            return - (question.evaluationScheme.maxScore * question.evaluationScheme.negMarkFraction)
+        return 0

@@ -1,33 +1,22 @@
 from fastapi import APIRouter
 from starlette.responses import JSONResponse
-from ..models.request_models import QuizBank, Instructions, QuizShelf
+from ..models.request_models import QuizBank, Instruction, QuizShelf, AnswerSheet
 from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist
-
+from ..services.quizeval_service import QuizProcessor
+from ..utils.logger import logger
 
 router = APIRouter()
 
 # TODO: Quiz Evaluation API
 @router.get("/user/{user_id}/quizbank/{quiz_id}/evaluate")
 async def result_quiz_quizshelf(user_id, quiz_id):
-    return {"message": user_id}
+    quiz = QuizProcessor(quiz_id)
+    return quiz.get_answer_sheet()
 
 
 @router.post("/user/{user_id}/quizbank/{quiz_id}/evaluate")
-async def submit_quiz_quizshelf(user_id, quiz_id):
-    return {"message": user_id}
-
-
-# TODO: Instructions API
-@router.get("/user/{user_id}/quizbank/{quiz_id}/instructions")
-async def get_quiz_instructions(user_id, quiz_id):
-    return {"message": user_id}
-
-
-@router.post("/user/{user_id}/quizbank/{quiz_id}/instructions")
-async def create_quiz_instructions(user_id, quiz_id, instrct: Instructions):
-    return {"message": instrct}
-
-
-@router.put("/user/{user_id}/quizbank/{quiz_id}/instructions")
-async def update_quiz_instructions(user_id, quiz_id, instrct: Instructions):
-    return {"message": instrct}
+async def submit_quiz_quizshelf(user_id, quiz_id, answers: dict):
+    logger.info("Evaluating")
+    logger.debug(answers)
+    quiz = QuizProcessor(quiz_id, answers)
+    return quiz.eval_quiz()
