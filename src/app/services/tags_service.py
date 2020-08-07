@@ -38,10 +38,12 @@ class TagsService:
         if not quiz:
             raise DoesNotExist
 
-        tag = Tags.objects(quiz=quiz).first()
-        if not tag:
-            raise DoesNotExist
+        tags = Tags.objects(quiz=quiz).first()
+        if not tags:
+            tags = Tags(quiz=quiz, tags=tag_data.tags).save()
+            return tags.to_dict()
+            # raise DoesNotExist
 
-        tag.update(tags=tag_data.tags)
+        tags.update(tags=tag_data.tags)
 
-        return tag.to_dict()
+        return tags.to_dict()

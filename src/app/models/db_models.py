@@ -28,7 +28,7 @@ class Quiz(DynamicDocument):
     language = ReferenceField(Language)
     logo = StringField(null=True)
     title = StringField()
-    subtitle = StringField(null=True)
+    subTitle = StringField(null=True)
     sections = ListField(DictField())
 
     def to_dict(self):
@@ -42,8 +42,8 @@ class QuizBank(Document):
     userId = StringField()
     quiz = ReferenceField(Quiz, dbref=True)
     published = BooleanField(default=False)
-    expire = DateField(null=True)
-    scheduledResult = DateField(null=True)
+    expire = DateTimeField(null=True)
+    scheduledResult = DateTimeField(null=True)
     deleted = BooleanField(default=False)
     created = DateTimeField(default=datetime.datetime.utcnow())
 
@@ -53,10 +53,11 @@ class QuizBank(Document):
             "code": str(self.quiz.code),
             "logo": self.quiz.logo,
             "title": self.quiz.title,
+            "subTitle": self.quiz.subTitle,
             "language": self.quiz.language.name,
             "published": self.published,
-            "expire": self.expire,
-            "scheduledResult": self.scheduledResult,
+            "expire": self.expire.isoformat(),
+            "scheduledResult": self.scheduledResult.isoformat(),
 
         }
 
@@ -79,6 +80,7 @@ class QuizReport(DynamicDocument):
     attempted = IntField()
     correct = IntField()
     report = DictField()
+    created = DateTimeField(default=datetime.datetime.utcnow())
 
 
 class QuizShelf(Document):
@@ -88,6 +90,7 @@ class QuizShelf(Document):
     favourite = BooleanField()
     report = ReferenceField(QuizReport, null=True, dbref=True)
     deleted = BooleanField(default=False)
+    created = DateTimeField(default=datetime.datetime.utcnow())
 
     def to_dict(self):
         return {
@@ -97,6 +100,7 @@ class QuizShelf(Document):
             "logo": self.quiz.quiz.logo,
             "language": self.quiz.quiz.language.name,
             "title": self.quiz.quiz.title,
+            "subTitle": self.quiz.quiz.subTitle,
             "completed": self.completed,
             "favourite": self.favourite,
         }
@@ -118,3 +122,12 @@ class Tags(Document):
         return {
             "tags": self.tags
         }
+
+
+class Reports(DynamicDocument):
+    userId = StringField()
+    quiz = ReferenceField(QuizBank, dbref=True)
+    results = ListField(DictField())
+
+    def to_dict(self):
+        return self.results

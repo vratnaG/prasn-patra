@@ -75,8 +75,8 @@ class QuizBankService:
         return quiz.to_dict()
 
     @classmethod
-    def get_quizbank(cls, user_id):
-        quizes = QuizBank.objects(userId=user_id, deleted=False).all()
+    def get_quizbank(cls, user_id, offset=0, limit=20):
+        quizes = QuizBank.objects(userId=user_id, deleted=False).skip(offset).limit(limit)
         response = []
         for quiz in quizes:
             response.append(quiz.to_dict())

@@ -40,7 +40,9 @@ class InstructionService:
 
         instruction = Instruction.objects(quiz=quiz).first()
         if not instruction:
-            raise DoesNotExist
+            # raise DoesNotExist
+            instruction = Instruction(quiz=quiz, instructions=instr_data.dict()).save()
+            return instruction.to_dict()
 
         instruction.update(instructions=instr_data.dict())
 

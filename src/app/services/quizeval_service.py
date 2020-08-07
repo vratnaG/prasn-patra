@@ -1,13 +1,15 @@
-from ..models.db_models import QuizBank
+from ..models.db_models import QuizBank, QuizShelf, Reports
 from ..utils.logger import logger
 from ..models.request_models import Quiz
 from ..models.response_models import QuestionStat
+import datetime
 
 
 class QuizProcessor:
     def __init__(self, quiz_id, answers):
         self.type_input = ['input-number', 'input-text', 'date']
         self.type_mcq = ['single-select-mcq', 'multi-select-mcq']
+        self.quiz_id = quiz_id
         self.quiz = Quiz(**QuizBank.objects().get(id=quiz_id).quiz.to_dict())
         self.answers_sheet = {}
         self.report = {}
@@ -26,7 +28,7 @@ class QuizProcessor:
 
             for ques in section.questions:
 
-                self.report[ques.id] = QuestionStat(maxScore=ques.evaluationScheme.maxScore)
+                self.report[str(ques.id)] = QuestionStat(maxScore=ques.evaluationScheme.maxScore)
 
                 if ques.type in self.type_input:
                     self.answers_sheet[ques.id] = [ques.options[0].correctAnswer]
@@ -38,7 +40,16 @@ class QuizProcessor:
     def get_answer_sheet(self):
         return self.answers_sheet
 
-    def eval_quiz(self):
+    def get_report(self, user_id):
+        reports = Reports.objects(userId=user_id, quiz=self.quiz_id).first().to_dict()
+        if reports:
+            result = reports[0]
+            logger.warning(result["questionWise"])
+            # result["datetime"] = result["datetime"].isoformat()
+            return result
+        return {"Error": "Error"}
+
+    def eval_quiz(self, user_id):
         total_score = 0
         attempted = 0
         correct = 0
@@ -63,16 +74,16 @@ class QuizProcessor:
 
                     attempted += 1
                     if score > 0:
-                        if ques.evaluationScheme.partialScore:
+                        if ques.evaluationScheme.partialScore and not score == ques.evaluationScheme.maxScore:
                             partial_correct += 1
                         else:
                             correct += 1
 
-                    self.report[ques.id].attempted = True
-                    self.report[ques.id].score = score
+                    self.report[str(ques.id)].attempted = True
+                    self.report[str(ques.id)].score = score
 
-
-        return {
+        result = {
+            "datetime": datetime.datetime.now(),
             "totalScore": total_score,
             "totalMaxScore": total_max_score,
             "totalQuestion": len(self.answers_sheet),
@@ -82,6 +93,15 @@ class QuizProcessor:
             "unAttempted": len(self.answers_sheet)-attempted,
             "questionWise": self.report
         }
+        QuizShelf.objects().get(quiz=QuizBank.objects().get(id=self.quiz_id), userId=user_id).update(completed=True)
+        reports = Reports.objects(userId=user_id, results=[result], quiz=QuizBank.objects().get(id=self.quiz_id))
+        if reports:
+            reports.update(results=[result])
+        else:
+            Reports(quiz=QuizBank.objects().get(id=self.quiz_id), userId=user_id).save()
+
+        # result["datetime"] = result["datetime"].isoformat()
+        return result
 
     def eval_single_type(self, question, answer):
 

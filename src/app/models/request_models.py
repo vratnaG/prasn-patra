@@ -38,11 +38,12 @@ class EvaluationScheme(BaseModel):
 class Attachment(BaseModel):
     type: DataType
     data: str
+    caption: str = None
 
 
 class DescriptionBody(BaseModel):
     text: str = None
-    attachments: List[Attachment] = None
+    attachments: List[Attachment]
 
 
 class Option(BaseModel):
@@ -58,7 +59,7 @@ class Question(BaseModel):
     questionSpeech: str = None
     questionDescription: DescriptionBody
     options: List[Option]
-    answerDescription: List[Attachment] = None
+    answerDescription: DescriptionBody
     evaluationScheme: EvaluationScheme
     @validator('options')
     def option_description_not_none(cls, v, values, **kwargs):
@@ -93,9 +94,9 @@ class Section(BaseModel):
 class Quiz(BaseModel):
     code: str = None
     language: str
-    logo: str = None
+    logo: str = "http://picsum.photos/150"
     title: str
-    subtitle: str = None
+    subTitle: str = None
     type: QuizType
     maxTimeSec: int = 0
     protected: Optional[str]

@@ -4,9 +4,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: prasn-patra:dev-latest
+    image: infinityreg.azurecr.io/infintyreg/prasn-patra:dev-cors
     environment:
       - BUILD_ENV=dev
       - OPENAPI_PREFIX=
+      - MONGO_CONN_STR=mongodb://prasnpatra:Very0ifficult@localhost:27017/prasnpatra?authSource=admin
     ports:
-      - 8005:5000
+      - 8001:5000

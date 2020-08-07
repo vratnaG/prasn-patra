@@ -2,10 +2,13 @@ from ..setting import APP_NAME, APP_DESCRIPTION, APP_VERSION
 from fastapi import APIRouter
 from ..models.db_models import Language
 from ..mocs.languages import languages
-
+from fastapi import File, Form
 
 router = APIRouter()
 
+@router.post("/files/")
+async def create_file(file: bytes = File(...), token: str = Form(...)):
+    return {"file_size": len(file), "token": token}
 
 @router.get("/")
 async def root():

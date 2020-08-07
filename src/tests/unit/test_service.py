@@ -11,7 +11,7 @@ class Store:
         self.USER_ID = "anand.ratna"
         self.QUIZ_ID = None
         self.TAGS = ['Maths', 'phy']
-        self.INSTRUCTIONS = {"text": "Do this", "attachments": None}
+        self.INSTRUCTIONS = {"text": "Do this", "attachments": []}
         # self.QUIZ_ANS = mocs_file_json('')
 
 
@@ -34,13 +34,13 @@ def test_get_instr():
 
     inst = InstructionService.get_instruction_from_quiz(store.QUIZ_ID)
 
-    assert dict(inst) == store.INSTRUCTIONS
+    assert inst["text"] == store.INSTRUCTIONS["text"]
 
 
 def test_update_instr():
 
     inst = Instruction(**store.INSTRUCTIONS)
-    inst.attachments = Attachment(type="text", data="data")
+    inst.attachments = [Attachment(type="image", data="http://picsum.photos/300", caption="img-1")]
     InstructionService.update_instruction_to_quiz(store.USER_ID, store.QUIZ_ID, inst)
 
     res_tag = InstructionService.get_instruction_from_quiz(store.QUIZ_ID)

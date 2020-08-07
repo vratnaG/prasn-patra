@@ -33,9 +33,9 @@ async def put_quizbank(user_id, quiz_id, quizbank: QuizBank):
 
 
 @router.get("/user/{user_id}/quizbank")
-async def get_quizbank(user_id):
+async def get_quizbank(user_id, skip: int = 0, limit: int = 10):
 
-    return QuizBankService.get_quizbank(user_id)
+    return QuizBankService.get_quizbank(user_id, skip, limit)
 
 
 @router.get("/user/{user_id}/quizbank/{quiz_id}")

@@ -1,5 +1,6 @@
 class AlreadyExist(Exception):
-    pass
+    def __str__(self):
+        return "Item already exist"
 
 
 class InvalidQuizId(Exception):

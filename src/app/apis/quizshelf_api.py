@@ -14,6 +14,8 @@ async def add_quiz_quizshelf(user_id, quiz_shelf: QuizShelf):
         return QuizShelfService.add_quiz_quizshelf(user_id, quiz_shelf)
     except DoesNotExist as e:
         return JSONResponse(status_code=204, content=str(e))
+    except AlreadyExist as e:
+        return JSONResponse(status_code=409, content="Already exist" + str(e))
 
 
 @router.put("/user/{user_id}/quizshelf/{quiz_id}")
@@ -26,9 +28,9 @@ async def update_quiz_quizshelf(user_id, quiz_id, quiz_shelf: QuizShelf):
         return JSONResponse(status_code=204, content=str(e))
 
 
-@router.get("/user/{user_id}/quizshelf/")
-async def get_quizshelf(user_id):
-    return QuizShelfService.get_quizshelf(user_id)
+@router.get("/user/{user_id}/quizshelf")
+async def get_quizshelf(user_id, skip: int = 0, limit: int = 10):
+    return QuizShelfService.get_quizshelf(user_id, skip, limit)
 
 
 @router.get("/user/{user_id}/quizshelf/{quiz_id}")
@@ -44,5 +46,6 @@ async def delete_quiz_quizshelf(user_id, quiz_id):
     try:
         return QuizShelfService.delete_quiz_quizshelf(user_id, quiz_id)
     except DoesNotExist as e:
-        return JSONResponse(status_code=204, content=str(e))
+        return JSONResponse(status_code=204, content= str(e))
+
 
