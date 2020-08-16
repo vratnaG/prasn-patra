@@ -46,7 +46,7 @@ class QuizBankService:
         # Todo: Quiz can be updated valid update policy like reset attempted, date-validation,
         # Todo: If question are deleted or added in any of language other language quiz will also update
         # Todo: verify valid dates shlould be future dates result announcement/expiry must be grater than publish
-
+        quiz_bank = cls.refactor_question_ids(quiz_bank)
         quiz = QuizBank.objects.get(userId=user_id, id=quiz_id)
         if not quiz or quiz.deleted:
             raise DoesNotExist
@@ -103,7 +103,7 @@ class QuizBankService:
 
             for q, ques in enumerate(section.questions):
                 qid += 1
-                ques.id = qid
+                ques.id = str(qid)
 
                 for o, option in enumerate(ques.options):
 
