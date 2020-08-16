@@ -3,7 +3,7 @@ from ..utils.logger import logger
 from ..models.request_models import Quiz
 from ..models.response_models import QuestionStat
 import datetime
-
+import json
 
 class QuizProcessor:
     def __init__(self, quiz_id, answers):
@@ -41,12 +41,13 @@ class QuizProcessor:
         return self.answers_sheet
 
     def get_report(self, user_id):
-        reports = Reports.objects(userId=user_id, quiz=self.quiz_id).first().to_dict()
+        reports = Reports.objects(userId=user_id, quiz=self.quiz_id).first()
         if reports:
-            result = reports[0]
-            logger.warning(result["questionWise"])
+            results = reports.results_str()
+            results = json.loads(results)
+            # logger.warning(result["questionWise"])
             # result["datetime"] = result["datetime"].isoformat()
-            return result
+            return results
         return {"Error": "Error"}
 
     def eval_quiz(self, user_id):
@@ -81,9 +82,10 @@ class QuizProcessor:
 
                     self.report[str(ques.id)].attempted = True
                     self.report[str(ques.id)].score = score
-
+        for k in self.report:
+            self.report[k] = self.report[k].dict()
         result = {
-            "datetime": datetime.datetime.now(),
+            "datetime": datetime.datetime.now().isoformat(),
             "totalScore": total_score,
             "totalMaxScore": total_max_score,
             "totalQuestion": len(self.answers_sheet),
@@ -94,11 +96,13 @@ class QuizProcessor:
             "questionWise": self.report
         }
         QuizShelf.objects().get(quiz=QuizBank.objects().get(id=self.quiz_id), userId=user_id).update(completed=True)
-        reports = Reports.objects(userId=user_id, results=[result], quiz=QuizBank.objects().get(id=self.quiz_id))
+        reports = Reports.objects(userId=user_id, quiz=QuizBank.objects().get(id=self.quiz_id)).first()
         if reports:
-            reports.update(results=[result])
+            results = json.loads(reports.results_str())
+            results.append(result)
+            reports.update(results=json.dumps(results))
         else:
-            Reports(quiz=QuizBank.objects().get(id=self.quiz_id), userId=user_id).save()
+            Reports(quiz=QuizBank.objects().get(id=self.quiz_id), userId=user_id, results=json.dumps([result])).save()
 
         # result["datetime"] = result["datetime"].isoformat()
         return result

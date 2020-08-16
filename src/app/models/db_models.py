@@ -127,7 +127,7 @@ class Tags(Document):
 class Reports(DynamicDocument):
     userId = StringField()
     quiz = ReferenceField(QuizBank, dbref=True)
-    results = ListField(DictField())
+    results = StringField()
 
-    def to_dict(self):
+    def results_str(self):
         return self.results
