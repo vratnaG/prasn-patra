@@ -1,5 +1,7 @@
 from mongoengine import connect
 from .setting import MONGO_CONNECTION_STRING
+from pymongo import MongoClient
+import gridfs
 
 
 def connect_mongodb():
@@ -8,3 +10,11 @@ def connect_mongodb():
         host=MONGO_CONNECTION_STRING,
         alias="default"
     )
+
+
+def connect_fs():
+    db = MongoClient(host=MONGO_CONNECTION_STRING).prasn_patra_gridfs
+    fs = gridfs.GridFS(db)
+    return fs
+
+fs = connect_fs()
