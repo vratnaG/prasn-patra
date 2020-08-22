@@ -1,9 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from starlette.responses import JSONResponse
 from ..models.request_models import Profile
 from ..services.profile_service import ProfileService
 from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist
-
+from src.app.authentication import validate_user
 
 router = APIRouter()
 
@@ -26,7 +26,7 @@ async def add_user_profile(source_user_id):
                         content=ProfileService.get_profiles(source_user_id))
 
 
-@router.put("/user/{source_user_id}/profile/{usr_id}")
+@router.put("/user/{source_user_id}/profile/{user_id}", dependencies=[Depends(validate_user)])
 async def update_user_profile(source_user_id, user_id, profile: Profile):
     try:
         return JSONResponse(status_code=200,

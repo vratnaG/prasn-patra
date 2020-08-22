@@ -23,8 +23,10 @@ class ProfileService:
             raise DoesNotExist
 
         user_doc = user.dict()
+        if 'userId' in user_doc:
+            del user_doc['userId']
 
-        user = user_profile.update(**user_doc)
+        user_profile.update(**user_doc)
 
         return user_profile.to_dict()
 
