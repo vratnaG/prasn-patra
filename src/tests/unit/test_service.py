@@ -2,9 +2,10 @@ from src.app.services.tags_service import TagsService
 from src.app.services.quizbank_service import QuizBankService
 from src.app.services.instruct_service import InstructionService
 from src.app.services.quizeval_service import QuizProcessor
+from src.app.services.profile_service import ProfileService
 from src.app.utils.utils import mocs_file_json
-from src.app.models.request_models import Tag, QuizBank, Instruction, Attachment
-
+from src.app.models.request_models import Tag, QuizBank, Instruction, Attachment, Profile
+from src.app.utils.logger import logger
 
 class Store:
     def __init__(self):
@@ -74,3 +75,21 @@ def test_update_tag():
 #     response = QuizProcessor(quiz_id, store
 #     pass
 
+
+# def test_add_profile():
+#     profile = Profile(name='vikas-1', relation='brother', gender='male')
+#     result = ProfileService.add_profile(source_user_id=store.USER_ID, user=profile)
+
+def test_get_profiles():
+    result = ProfileService.get_profiles(source_user_id=store.USER_ID)
+    assert len(result) == 2
+
+
+def test_update_profile():
+    new_name = "lungad"
+    result = ProfileService.get_profiles(source_user_id=store.USER_ID)
+    user_id = result[0]["userId"]
+    profile = Profile(name=new_name, relation='brother', gender='male')
+    ProfileService.update_profile(source_user_id=store.USER_ID, user_id=user_id,user=profile)
+    result = ProfileService.get_profiles(source_user_id=store.USER_ID)
+    assert new_name == result[0]["name"]

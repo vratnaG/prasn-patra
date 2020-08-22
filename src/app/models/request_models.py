@@ -29,6 +29,24 @@ class UpdatePolicy(str, Enum):
     no_change = 'no-change'
 
 
+class Relation(str, Enum):
+    self = 'self'
+    son = 'son'
+    daughter = 'daughter'
+    father = 'father'
+    mother = 'mother'
+    brother = 'brother'
+    sister = 'sister'
+    parent = 'parent'
+    other = 'other'
+
+
+class Gender(str, Enum):
+    male = 'male'
+    female = 'female'
+    other = 'other'
+
+
 class EvaluationScheme(BaseModel):
     negMarkFraction: float = 0
     partialScore: bool = False
@@ -99,7 +117,7 @@ class Quiz(BaseModel):
     subTitle: str = None
     type: QuizType
     maxTimeSec: int = 0
-    protected: Optional[str]
+    protected: str = None
     shuffle: bool = False
     autoEvaluate: bool = False
     sections: List[Section]
@@ -144,3 +162,11 @@ class Language(BaseModel):
     code: str
     name: str
     displayNmae: str
+
+
+class Profile(BaseModel):
+    name: str
+    avatarUrl: str = "http://picsum.photos/100"
+    gender: Gender
+    dob: datetime = None
+    relation: Relation

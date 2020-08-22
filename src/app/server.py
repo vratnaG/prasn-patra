@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from .setting import APP_NAME, APP_DESCRIPTION, APP_VERSION, API_PREFIX
-from .apis import core_api, quizshelf_api, quizbank_api, quizeval_api, tags_api, instructions_api, quizsearch_api
+from .apis import core_api, quizshelf_api, quizbank_api, quizeval_api,\
+    tags_api, instructions_api, quizsearch_api, profile_api
 from starlette.middleware.cors import CORSMiddleware
 from .connections import connect_mongodb
 
@@ -25,6 +26,11 @@ app.add_middleware(
 app.include_router(
     core_api.router,
     tags=["Core"],
+)
+
+app.include_router(
+    profile_api.router,
+    tags=["Profile"],
 )
 
 app.include_router(

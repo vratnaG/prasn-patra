@@ -30,7 +30,7 @@ async def get_language():
     return Language.objects().first().to_dict()
 
 
-@router.post("/imagestore/")
+@router.post("/imagestore")
 async def create_file(file: bytes = File(...), filename: str = Form(...)):
     id = fs.put(file, filename=filename)
     print(id)

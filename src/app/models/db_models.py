@@ -131,3 +131,28 @@ class Reports(DynamicDocument):
 
     def results_str(self):
         return self.results
+
+
+class UserProfile(Document):
+    sourceUserId = StringField()
+    name = StringField()
+    gender = StringField()
+    avatarUrl = StringField()
+    relation = StringField()
+    dob = DateTimeField()
+
+    meta = {
+        'indexes': [
+            {'fields': ('sourceUserId', 'name', 'gender'), 'unique': True}
+        ]
+    }
+
+    def to_dict(self):
+        return {
+            "userId": str(self.id),
+            "sourceUserId": self.sourceUserId,
+            "name": self.name,
+            "gender": self.gender,
+            "relation": self.relation,
+            "avatarUrl": self.avatarUrl
+        }
