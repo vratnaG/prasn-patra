@@ -21,7 +21,7 @@ async def add_user_profile(source_user_id, profile: Profile):
 
 
 @router.get("/user/{source_user_id}/profile")
-async def add_user_profile(source_user_id):
+async def get_user_profiles(source_user_id):
     return JSONResponse(status_code=200,
                         content=ProfileService.get_profiles(source_user_id))
 
