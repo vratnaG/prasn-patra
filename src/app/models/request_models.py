@@ -167,6 +167,6 @@ class Language(BaseModel):
 class Profile(BaseModel):
     name: str
     avatarUrl: str = "http://picsum.photos/100"
-    gender: Gender
+    gender: Optional[Gender]
     dob: datetime = None
     relation: Relation

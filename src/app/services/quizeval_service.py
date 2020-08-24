@@ -48,7 +48,7 @@ class QuizProcessor:
             # logger.warning(result["questionWise"])
             # result["datetime"] = result["datetime"].isoformat()
             return results
-        return {"Error": "Error"}
+        return []
 
     def eval_quiz(self, user_id):
         total_score = 0
