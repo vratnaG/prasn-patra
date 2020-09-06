@@ -2,6 +2,7 @@ from ..models.db_models import QuizBank, Quiz, Language, QuizReport
 from uuid import uuid4
 from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist
 from ..exceptions.service_exceptions import OperationNotPossible
+from src.app.authentication import generate_key
 
 
 class QuizBankService:
@@ -31,8 +32,9 @@ class QuizBankService:
                 expire=quiz_bank_dict['expire'],
                 scheduledResult=quiz_bank_dict['scheduledResult']
                 ).save()
+        response = quiz.to_dict()
 
-        return quiz.to_dict()
+        return response
 
     @classmethod
     def update_quiz(cls, user_id, quiz_id, quiz_bank):
@@ -57,21 +59,26 @@ class QuizBankService:
 
         quiz_bank_dict = quiz_bank.dict()
         lang = Language.objects().get(name=quiz_bank.quiz.language)
-        quiz_bank_dict['quiz']['language'] = lang
+        quiz_bank_dict['quiz']['language'] = {
+            "$ref": "language",
+            "$id": lang.id
+        }
         code = quiz_bank_dict['quiz']["code"]
 
         if code and not Quiz.objects(code=code).first():
             raise InvalidQuizId
 
-        quiz.quiz.delete()
+        quiz.quiz.update(__raw__={'$set': quiz_bank_dict['quiz']})
 
         quiz.update(
             published=quiz_bank_dict['published'],
             expire=quiz_bank_dict['expire'],
             scheduledResult=quiz_bank_dict['scheduledResult']
         )
-        quiz.quiz = Quiz(**quiz_bank_dict['quiz']).save()
-        quiz.save()
+        # quiz.quiz = Quiz(**quiz_bank_dict['quiz']).save()
+        # quiz.save()
+        quiz = QuizBank.objects.get(userId=user_id, id=quiz_id)
+
         return quiz.to_dict()
 
     @classmethod
@@ -86,6 +93,12 @@ class QuizBankService:
     def get_quiz_quizbank(cls, user_id, quiz_id):
         quiz = QuizBank.objects.get(userId=user_id, id=quiz_id)
         return quiz.to_long_dict()
+
+    @classmethod
+    def get_key_quiz_quizbank(cls, user_id, quiz_id):
+        quiz = QuizBank.objects.get(userId=user_id, id=quiz_id)
+
+        return {"key": generate_key(quiz.to_dict()["title"].encode('utf-8'))}
 
     @classmethod
     def delete_quiz_quizbank(cls, user_id, quiz_id):

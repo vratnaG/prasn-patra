@@ -5,3 +5,4 @@ class QuestionStat(BaseModel):
     attempted: bool = False
     score: float = None
     maxScore: float = None
+

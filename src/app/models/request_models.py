@@ -117,7 +117,7 @@ class Quiz(BaseModel):
     subTitle: str = None
     type: QuizType
     maxTimeSec: int = 0
-    protected: str = None
+    protected: bool = False
     shuffle: bool = False
     autoEvaluate: bool = False
     sections: List[Section]
@@ -161,7 +161,7 @@ class Tag(BaseModel):
 class Language(BaseModel):
     code: str
     name: str
-    displayNmae: str
+    displayName: str
 
 
 class Profile(BaseModel):

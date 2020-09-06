@@ -1,21 +1,24 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Header
+from typing import Optional
 from starlette.responses import JSONResponse
 from ..models.request_models import QuizShelf
 from ..services.quizshelf_service import QuizShelfService
-from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist
+from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist, InvalidKey
 
 
 router = APIRouter()
 
 # TODO: Quiz Shelf API
 @router.post("/user/{user_id}/quizshelf")
-async def add_quiz_quizshelf(user_id, quiz_shelf: QuizShelf):
+async def add_quiz_quizshelf(user_id, quiz_shelf: QuizShelf, quiz_key: Optional[str] = Header(None)):
     try:
-        return QuizShelfService.add_quiz_quizshelf(user_id, quiz_shelf)
+        return QuizShelfService.add_quiz_quizshelf(user_id, quiz_shelf, quiz_key)
     except DoesNotExist as e:
         return JSONResponse(status_code=204, content=str(e))
     except AlreadyExist as e:
         return JSONResponse(status_code=409, content="Already exist" + str(e))
+    except InvalidKey as e:
+        return JSONResponse(status_code=403, content=str(e))
 
 
 @router.put("/user/{user_id}/quizshelf/{quiz_id}")
@@ -34,11 +37,13 @@ async def get_quizshelf(user_id, skip: int = 0, limit: int = 10):
 
 
 @router.get("/user/{user_id}/quizshelf/{quiz_id}")
-async def get_quiz_quizshelf(user_id, quiz_id):
+async def get_quiz_quizshelf(user_id, quiz_id, quiz_key: Optional[str] = Header(None)):
     try:
-        return QuizShelfService.get_quiz_quizshelf(user_id, quiz_id)
+        return QuizShelfService.get_quiz_quizshelf(user_id, quiz_id, quiz_key)
     except DoesNotExist as e:
         return JSONResponse(status_code=204, content=str(e))
+    except InvalidKey as e:
+        return JSONResponse(status_code=403, content=str(e))
 
 
 @router.delete("/user/{user_id}/quizshelf/{quiz_id}")

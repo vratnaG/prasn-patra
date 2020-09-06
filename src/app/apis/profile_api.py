@@ -37,3 +37,13 @@ async def update_user_profile(source_user_id, user_id, profile: Profile):
     except AlreadyExist:
         return JSONResponse(status_code=204, content="Can not create! Try to update")
 
+
+@router.delete("/user/{source_user_id}/profile/{user_id}")
+async def delete_user_profile(source_user_id, user_id):
+    try:
+        return JSONResponse(status_code=200,
+                            content=ProfileService.delete_profile(source_user_id, user_id))
+    except DoesNotExist as e:
+        return JSONResponse(status_code=204, content=str(e))
+
+

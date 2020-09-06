@@ -46,9 +46,18 @@ async def get_quiz_quizbank(user_id, quiz_id):
     except Exception as e:
         return JSONResponse(status_code=204, content=str(e))
 
+
 @router.delete("/user/{user_id}/quizbank/{quiz_id}")
 async def deactivate_quiz_quizbank(user_id, quiz_id):
     try:
         return QuizBankService.delete_quiz_quizbank(user_id, quiz_id)
+    except Exception as e:
+        return JSONResponse(status_code=400, content=str(e))
+
+
+@router.get("/user/{user_id}/quizbank/{quiz_id}/key")
+async def get_key_quiz_quizbank(user_id, quiz_id):
+    try:
+        return QuizBankService.get_key_quiz_quizbank(user_id, quiz_id)
     except Exception as e:
         return JSONResponse(status_code=400, content=str(e))

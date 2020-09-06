@@ -33,7 +33,7 @@ class ProfileService:
     @classmethod
     def get_profiles(cls, source_user_id):
 
-        profiles = UserProfile.objects(sourceUserId=source_user_id).all()
+        profiles = UserProfile.objects(sourceUserId=source_user_id, deleted=False).all()
 
         profiles_list = []
 
@@ -41,4 +41,15 @@ class ProfileService:
             profiles_list.append(profile.to_dict())
 
         return profiles_list
+
+    @classmethod
+    def delete_profile(cls, source_user_id, user_id):
+
+        profile = UserProfile.objects(sourceUserId=source_user_id, id=user_id).first()
+
+        if not profile:
+            raise DoesNotExist
+        profile.update(deleted=True)
+
+        return {"message": "profile is disabled"}
 

@@ -12,9 +12,16 @@ def connect_mongodb():
     )
 
 
+def connect_pymongo():
+
+    return MongoClient(host=MONGO_CONNECTION_STRING).prasnpatra
+
+
 def connect_fs():
     db = MongoClient(host=MONGO_CONNECTION_STRING).prasn_patra_gridfs
     fs = gridfs.GridFS(db)
     return fs
 
+
 fs = connect_fs()
+db = connect_pymongo()

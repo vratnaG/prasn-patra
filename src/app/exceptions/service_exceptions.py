@@ -14,3 +14,8 @@ class DoesNotExist(Exception):
 
 class OperationNotPossible(Exception):
     pass
+
+
+class InvalidKey(Exception):
+    def __str__(self):
+        return "Invalid Key"

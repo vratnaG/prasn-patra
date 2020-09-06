@@ -30,6 +30,8 @@ class Quiz(DynamicDocument):
     title = StringField()
     subTitle = StringField(null=True)
     sections = ListField(DictField())
+    protected = BooleanField()
+    created = DateTimeField(default=datetime.datetime.utcnow())
 
     def to_dict(self):
         dict_data = json.loads(self.to_json())
@@ -55,6 +57,7 @@ class QuizBank(Document):
             "title": self.quiz.title,
             "subTitle": self.quiz.subTitle,
             "language": self.quiz.language.name,
+            "protected": self.quiz.protected,
             "published": self.published,
             "expire": self.expire.isoformat(),
             "scheduledResult": self.scheduledResult.isoformat(),
@@ -109,6 +112,7 @@ class QuizShelf(Document):
 class Instruction(DynamicDocument):
     quiz = ReferenceField(QuizBank, dbref=True)
     instructions = DictField()
+    created = DateTimeField(default=datetime.datetime.utcnow())
 
     def to_dict(self):
         return self.instructions
@@ -117,6 +121,7 @@ class Instruction(DynamicDocument):
 class Tags(Document):
     quiz = ReferenceField(QuizBank, dbref=True)
     tags = ListField(StringField())
+    created = DateTimeField(default=datetime.datetime.utcnow())
 
     def to_dict(self):
         return {
@@ -140,10 +145,11 @@ class UserProfile(Document):
     avatarUrl = StringField()
     relation = StringField()
     dob = DateTimeField()
-
+    deleted = BooleanField(default=False)
+    created = DateTimeField(default=datetime.datetime.utcnow())
     meta = {
         'indexes': [
-            {'fields': ('sourceUserId', 'name', 'gender'), 'unique': True}
+            {'fields': ('sourceUserId', 'name', 'relation'), 'unique': True}
         ]
     }
 

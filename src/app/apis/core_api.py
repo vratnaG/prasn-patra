@@ -1,12 +1,13 @@
 from ..setting import APP_NAME, APP_DESCRIPTION, APP_VERSION
 from fastapi import APIRouter
-from ..models.db_models import Language
+from ..models.request_models import Language
 from ..mocs.languages import languages
 from fastapi import File, Form
 from ..connections import fs
 from starlette.responses import StreamingResponse
 import io
 from bson import ObjectId
+from src.app.connections import db
 
 router = APIRouter()
 r = {}
@@ -24,10 +25,10 @@ async def health():
 
 @router.get("/language")
 async def get_language():
-    if not Language.objects().count():
-        for language in languages:
-            Language(code=language['code'], name=language["name"], displayName=language["nativeName"]).save()
-    return Language.objects().first().to_dict()
+    coll = db["language"]
+    result = coll.find({})
+    response = [Language(**item) for item in result]
+    return response
 
 
 @router.post("/imagestore")

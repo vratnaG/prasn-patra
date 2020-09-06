@@ -76,9 +76,13 @@ def test_update_tag():
 #     pass
 
 
-# def test_add_profile():
-#     profile = Profile(name='vikas-1', relation='brother', gender='male')
-#     result = ProfileService.add_profile(source_user_id=store.USER_ID, user=profile)
+def test_add_profile():
+    profile = Profile(name='vikas-1', relation='brother', gender='male')
+    try:
+        result = ProfileService.add_profile(source_user_id=store.USER_ID, user=profile)
+    except:
+        print("failed")
+
 
 def test_get_profiles():
     result = ProfileService.get_profiles(source_user_id=store.USER_ID)
