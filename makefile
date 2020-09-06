@@ -8,9 +8,11 @@ install: venv
 venv:
 	test -d venv || virtualenv -p python3 --no-site-packages venv
 
+DEV_ENV := MONGO_CONN_STR="mongodb://root:example_pwd@localhost:27017/prasnpatra?authSource=admin"
+
 run:
 	. venv/bin/activate && \
-	export MONGO_CONNECTION_STR="mongodb://root:example_pwd@localhost:27017/prasnpatra?authSource=admin" && \
+	export MONGO_CONN_STR="mongodb://root:example_pwd@localhost:27017/prasnpatra?authSource=admin" && \
 	uvicorn --host 0.0.0.0 --port 8001 src.app.server:app --reload
 
 clean:

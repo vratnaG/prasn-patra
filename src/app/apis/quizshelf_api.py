@@ -54,3 +54,6 @@ async def delete_quiz_quizshelf(user_id, quiz_id):
         return JSONResponse(status_code=204, content= str(e))
 
 
+@router.get("/user/{user_id}/summary/quizshelf")
+async def summary_quiz_quizbank(user_id):
+    return QuizShelfService.summary(user_id)

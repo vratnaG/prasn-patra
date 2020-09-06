@@ -88,3 +88,11 @@ class QuizShelfService:
         quiz.update(deleted=True)
 
         return "Removed from Quiz Shelf!"
+
+    @classmethod
+    def summary(cls, user_id):
+
+        quiz_added = QuizShelf.objects(userId=user_id, completed=True).count()
+        quiz_count = QuizShelf.objects(userId=user_id, completed=True).count()
+
+        return {"completed": quiz_count, "total": quiz_added}

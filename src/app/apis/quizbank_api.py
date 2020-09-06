@@ -61,3 +61,8 @@ async def get_key_quiz_quizbank(user_id, quiz_id):
         return QuizBankService.get_key_quiz_quizbank(user_id, quiz_id)
     except Exception as e:
         return JSONResponse(status_code=400, content=str(e))
+
+
+@router.get("/user/{user_id}/summary/quizbank")
+async def summary_quiz_quizbank(user_id):
+    return QuizBankService.summary(user_id)

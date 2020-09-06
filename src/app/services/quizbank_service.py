@@ -122,3 +122,9 @@ class QuizBankService:
 
                     option.id = o+1
         return quiz
+
+    @classmethod
+    def summary(cls, user_id):
+        total = QuizBank.objects(userId=user_id, deleted=False).count()
+        quiz_count = QuizBank.objects(userId=user_id, deleted=False, published=True).count()
+        return {"published": quiz_count, "total": total}
