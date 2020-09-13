@@ -93,6 +93,6 @@ class QuizShelfService:
     def summary(cls, user_id):
 
         quiz_added = QuizShelf.objects(userId=user_id, completed=True).count()
-        quiz_count = QuizShelf.objects(userId=user_id, completed=True).count()
+        quiz_count = QuizShelf.objects(userId=user_id, deleted=False).count()
 
-        return {"completed": quiz_count, "total": quiz_added}
+        return {"completed": quiz_added, "total": quiz_count}

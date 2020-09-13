@@ -14,3 +14,13 @@ router = APIRouter()
 async def read_item(user_id, query: str = None, skip: int = 0, limit: int = 10):
 
     return QuizSearch.get_quizes(user_id, skip, limit)
+
+
+@router.get("/user/{user_id}/overview/{quiz_id}")
+async def overview(user_id, quiz_id):
+    return QuizSearch.get_quiz_overview(user_id, quiz_id)
+
+    # try:
+    #     return QuizSearch.get_quiz_overview(user_id, quiz_id)
+    # except Exception as e:
+    #     return JSONResponse(status_code=204, content=str(e))

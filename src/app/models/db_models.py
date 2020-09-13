@@ -64,6 +64,24 @@ class QuizBank(Document):
 
         }
 
+    def overview(self):
+
+        return {
+            "id": str(self.id),
+            "code": str(self.quiz.code),
+            "logo": self.quiz.logo,
+            "title": self.quiz.title,
+            "subTitle": self.quiz.subTitle,
+            "language": self.quiz.language.name,
+            "protected": self.quiz.protected,
+            "sections": len(self.quiz.sections),
+            "sectionWiseQuestions": [len(sec["questions"]) for sec in list(self.quiz.sections)],
+            "published": self.published,
+            "expire": self.expire.isoformat(),
+            "scheduledResult": self.scheduledResult.isoformat(),
+
+        }
+
     def to_long_dict(self):
         return {
             "id": str(self.id),
