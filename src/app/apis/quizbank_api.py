@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from starlette.responses import JSONResponse
 from ..models.request_models import QuizBank
 from ..services.quizbank_service import QuizBankService
+from ..services.statistics_service import StatsService
 from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist
 
 
@@ -66,3 +67,8 @@ async def get_key_quiz_quizbank(user_id, quiz_id):
 @router.get("/user/{user_id}/summary/quizbank")
 async def summary_quiz_quizbank(user_id):
     return QuizBankService.summary(user_id)
+
+
+@router.get("/user/{user_id}/summary/quizbank/{quiz_id}/stats")
+async def stats_quiz_quizbank(user_id, quiz_id):
+    return StatsService.get_stats_summary(user_id, quiz_id)

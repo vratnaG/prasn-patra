@@ -32,6 +32,12 @@ class Quiz(DynamicDocument):
     sections = ListField(DictField())
     protected = BooleanField()
     created = DateTimeField(default=datetime.datetime.utcnow())
+    meta = {'indexes': [
+        {'fields': ['$title', "$subTitle"],
+         'language_override': "dummy",
+         'weights': {'title': 10, 'subTitle': 2}
+         }
+    ]}
 
     def to_dict(self):
         dict_data = json.loads(self.to_json())
@@ -42,7 +48,6 @@ class Quiz(DynamicDocument):
 
 class QuizBank(Document):
     userId = StringField()
-    quiz = ReferenceField(Quiz, dbref=True)
     published = BooleanField(default=False)
     expire = DateTimeField(null=True)
     scheduledResult = DateTimeField(null=True)
@@ -180,3 +185,13 @@ class UserProfile(Document):
             "relation": self.relation,
             "avatarUrl": self.avatarUrl
         }
+
+
+class QuizInfo(Document):
+    userId = StringField()
+    quiz = StringField()
+    published = BooleanField(default=False)
+    expire = DateTimeField(null=True)
+    scheduledResult = DateTimeField(null=True)
+    deleted = BooleanField(default=False)
+    created = DateTimeField(default=datetime.datetime.utcnow())

@@ -1,11 +1,32 @@
-from ..models.db_models import QuizBank
+from ..models.db_models import QuizBank, Quiz
 from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist
+import datetime
+from src.app.connections import db
+from src.app.utils.mongo_utils import refactor_object_id
 
 
 class QuizSearch:
     @classmethod
-    def get_quizes(cls, user_id, offset=0, limit=20):
-        quizes = QuizBank.objects(published=True, deleted=False).skip(offset).limit(limit)
+    def get_prasn_patra(cls, text, offset=0, limit=20):
+        look_up = {"$text": {"$search": text}, "deleted": False, "published": False}
+        exclude_include = {"sections": 0, "instructions": 0}
+
+        coll = db["prasn_patra"]
+        cur = coll.find(look_up, exclude_include).skip(offset).limit(limit)
+
+        response = []
+        for doc in cur:
+            response.append(
+                refactor_object_id(doc)
+            )
+
+        return response
+
+    @classmethod
+    def get_quizes(cls, text, offset=0, limit=20):
+        now = datetime.datetime.utcnow()
+        quizes = QuizBank.objects(expire__gt=now, published=True, deleted=False)
+        quizes = quizes.search_text(text).skip(offset).limit(limit)
         response = []
         try:
             for quiz in quizes:

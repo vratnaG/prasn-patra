@@ -1,7 +1,7 @@
 from typing import Dict, FrozenSet, List, Optional, Sequence, Set, Tuple, Union
 from enum import Enum, IntEnum
 from pydantic import BaseModel, ValidationError, validator, root_validator
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 class QuizType(str, Enum):
@@ -108,6 +108,35 @@ class Section(BaseModel):
 #     autoEvaluate: bool = False
 #     questions: List[Question]
 
+class PrasnPatra(BaseModel):
+    code: str = None
+    language: str
+    logo: str = "http://picsum.photos/150"
+
+    title: str
+    subTitle: str = None
+
+    tags: List[str]
+    instructions: DescriptionBody
+
+    type: QuizType
+    maxTimeSec: int = 0
+    protected: bool = False
+    shuffle: bool = False
+    autoEvaluate: bool = False
+
+    sections: List[Section]
+    expire: datetime = datetime.utcnow() + timedelta(days=5 * 365)
+    scheduledResult: datetime = datetime.utcnow()
+
+
+class PrasnPatraSettings(BaseModel):
+    userId: str
+    published: bool = False
+    deleted: bool = False
+    created_at: datetime = datetime.utcnow()
+    updated_at: datetime = datetime.utcnow()
+
 
 class Quiz(BaseModel):
     code: str = None
@@ -146,6 +175,12 @@ class AnswerSheet(BaseModel):
 
 class Instruction(DescriptionBody):
     pass
+
+
+class PrasnPatraShelf(BaseModel):
+    ppId: str
+    favourite: bool = False
+    deleted: bool = False
 
 
 class QuizShelf(BaseModel):

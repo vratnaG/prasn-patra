@@ -1,3 +1,4 @@
+from bson import ObjectId
 def convert_dict_to_update(dictionary, roots=None, return_dict=None):
     """
     :param dictionary: dictionary with update parameters
@@ -24,3 +25,14 @@ def convert_dict_to_update(dictionary, roots=None, return_dict=None):
             return_dict[set_key_name] = value
 
     return return_dict
+
+
+def refactor_object_id(doc):
+    if "_id" in doc:
+        doc["id"] = doc["_id"]
+        del doc["_id"]
+    for key in doc:
+        print(type(doc[key]))
+        if type(doc[key]) == ObjectId:
+            doc[key] = str(doc[key])
+    return doc

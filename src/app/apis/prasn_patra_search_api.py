@@ -9,11 +9,14 @@ router = APIRouter()
 
 # TODO: Quiz Tags API
 
+@router.get("/user/{user_id}/prasn-patra-search/")
+async def search_item(user_id, search: str = None, skip: int = 0, limit: int = 10):
 
+    return QuizSearch.get_prasn_patra(search, skip, limit)
 @router.get("/user/{user_id}/quizsearch")
 async def read_item(user_id, query: str = None, skip: int = 0, limit: int = 10):
 
-    return QuizSearch.get_quizes(user_id, skip, limit)
+    return QuizSearch.get_quizes(query, skip, limit)
 
 
 @router.get("/user/{user_id}/overview/{quiz_id}")
