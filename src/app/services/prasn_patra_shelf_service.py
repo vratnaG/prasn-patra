@@ -6,6 +6,7 @@ from bson import ObjectId
 from datetime import datetime
 from src.app.connections import db
 from src.app.utils.mongo_utils import refactor_object_id
+from ..models.request_models import QuizShelf, PrasnPatraShelf
 
 pp_sangrah = "pp_sangrah"
 
@@ -98,7 +99,7 @@ class PrasnPatraShelfService:
         coll = db[pp_sangrah]
         cur = coll.find(look_up, exclude_include)
         if not len(list(cur)):
-            cls.add_quiz_quizshelf(user_id, pp_id, quiz_key=None)
+            cls.add_quiz_quizshelf(user_id, PrasnPatraShelf(**look_up), quiz_key)
         doc = result[0]
         return refactor_object_id(doc)
 
