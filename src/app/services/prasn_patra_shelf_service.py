@@ -1,6 +1,4 @@
-from ..models.db_models import QuizShelf, QuizBank
 from ..exceptions.service_exceptions import DoesNotExist, AlreadyExist, InvalidKey
-from ..utils.logger import logger
 from src.app.authentication import verify_signature
 from bson import ObjectId
 from datetime import datetime
@@ -9,23 +7,30 @@ from src.app.utils.mongo_utils import refactor_object_id
 from ..models.request_models import QuizShelf, PrasnPatraShelf
 
 pp_sangrah = "pp_sangrah"
+pp_bank = "prasn_patra"
+pp_session = "pp_session"
 
 
 class PrasnPatraShelfService:
 
     @classmethod
-    def delete_prasn_patra(cls, user_id, pp_id):
-
-        look_up = {"ppId": ObjectId(pp_id), "userId": user_id}
+    def summary(cls, user_id):
+        look_up = {"userId": user_id, "deleted": False}
         exclude_include = {"_id": 1}
 
-        values = {"$set": {"deleted": True}}
-        coll_pp = db["prasn_patra"]
-        cur = coll_pp.find(look_up, exclude_include)
+        coll_pp = db[pp_sangrah]
+        total = coll_pp.find(look_up, exclude_include).count()
 
-        result = list(cur)
-        if not len(result):
-            raise DoesNotExist
+        look_up["completed"] = True
+        completed = coll_pp.find(look_up, exclude_include).count()
+
+        return {"completed": completed, "total": total}
+
+    @classmethod
+    def delete_prasn_patra_shelf(cls, user_id, pp_id):
+
+        look_up = {"_id": ObjectId(pp_id), "userId": user_id}
+        values = {"$set": {"deleted": True}}
 
         coll = db[pp_sangrah]
         result = coll.update_many(look_up, values)
@@ -36,7 +41,7 @@ class PrasnPatraShelfService:
         look_up = {"_id": ObjectId(prasn_patra.ppId)}
         exclude_include = {"_id": 0}
 
-        coll = db["prasn_patra"]
+        coll = db[pp_bank]
         cur = coll.find(look_up, exclude_include)
 
         result = list(cur)
@@ -45,12 +50,17 @@ class PrasnPatraShelfService:
             raise DoesNotExist
 
         if result[0]["protected"]:
-            if not quiz_key or not verify_signature(result[0]["title"].encode('utf-8'), quiz_key):
+            data = result[0]["title"]+str(result[0]["createdAt"])
+            if not quiz_key or not verify_signature(data.encode('utf-8'), quiz_key):
                 raise InvalidKey
 
         look_up = {"ppId": ObjectId(prasn_patra.ppId), "userId": user_id}
         values = {"$set": {"favourite": False, "completed": False, "deleted": False, "created_at": datetime.utcnow()}}
         coll = db[pp_sangrah]
+        is_added = coll.find_one(look_up)
+        if is_added and not is_added["deleted"]:
+            raise AlreadyExist
+
         result = coll.update_many(look_up, values, upsert=True)
         return {"message": "added", "documents_updated": result.modified_count}
 
@@ -66,11 +76,10 @@ class PrasnPatraShelfService:
         response = []
 
         for item in result:
-            print(item)
             look_up = {"_id": item["ppId"]}
-            exclude_include = {"title": 1, "subTitle": 1, "language": 1, "expire": 1, }
+            exclude_include = {"logo": 1, "title": 1, "subTitle": 1, "language": 1, "expire": 1, "completed": 1 }
 
-            coll = db["prasn_patra"]
+            coll = db[pp_bank]
             cur = coll.find(look_up, exclude_include)
 
             for doc in cur:
@@ -86,7 +95,7 @@ class PrasnPatraShelfService:
         look_up = {"_id": ObjectId(pp_id)}
         exclude_include = {"sections.questions.answerDescription": 0, "sections.questions.options.correctAnswer": 0}
 
-        coll = db["prasn_patra"]
+        coll = db[pp_bank]
         cur = coll.find(look_up, exclude_include)
 
         result = list(cur)
@@ -99,101 +108,41 @@ class PrasnPatraShelfService:
         coll = db[pp_sangrah]
         cur = coll.find(look_up, exclude_include)
         if not len(list(cur)):
-            cls.add_quiz_quizshelf(user_id, PrasnPatraShelf(**look_up), quiz_key)
+            cls.add_prasn_patra_shelf(user_id, PrasnPatraShelf(**look_up), quiz_key)
+
+        session_id = cls.session_jwt(user_id, pp_id)
+        doc = result[0]
+        doc["sessionId"] = session_id
+        return refactor_object_id(doc)
+
+    @classmethod
+    def get_prasn_patra_answers(cls, user_id, pp_id):
+
+        look_up = {"_id": ObjectId(pp_id)}
+        exclude_include = {"sections": 1}
+
+        coll = db[pp_bank]
+        cur = coll.find(look_up, exclude_include)
+
+        result = list(cur)
+        if not len(result):
+            raise DoesNotExist
+
+        # if not added add
+        look_up = {"ppId": ObjectId(pp_id), "userId": user_id}
+        exclude_include = {"_id": 1}
+        coll = db[pp_sangrah]
+        cur = coll.find(look_up, exclude_include)
+        if not len(list(cur)):
+            raise DoesNotExist
+
+        # _ = coll.update_many()
         doc = result[0]
         return refactor_object_id(doc)
 
-
-
-
-
     @classmethod
-    def get_quizshelf(cls, user_id, offset=0, limit=20):
-        quiz = QuizShelf.objects(userId=user_id, deleted=False).skip(offset).limit(limit)
-        response = []
-        for q in quiz:
-            response.append(q.to_dict())
-        return response
-
-    @classmethod
-    def get_quiz_quizshelf(cls, user_id, quiz_id, quiz_key=None):
-        quiz = QuizBank.objects(id=quiz_id).first()
-        quiz_dict = quiz.to_long_dict()
-        if not quiz or not quiz.published or quiz.deleted:
-            raise DoesNotExist
-        try:
-            my_quiz = QuizShelf.objects.get(userId=user_id, quiz=quiz)
-        except Exception as e:
-            # Add quiz in shelf if not exist
-            logger.debug(e)
-            if quiz_dict["quiz"]["protected"]:
-                if not quiz_key or not verify_signature(quiz_dict["quiz"]["title"].encode('utf-8'), quiz_key):
-                    raise InvalidKey
-            my_quiz = QuizShelf(userId=user_id, quiz=quiz).save()
-
-        if not my_quiz.completed:
-            # Todo: if result not announced
-            # Remove Correct Answers
-            for section, _ in enumerate(quiz_dict['quiz']["sections"]):
-                for question, _ in enumerate(quiz_dict['quiz']["sections"][section]['questions']):
-                    for option, _ in enumerate(quiz_dict['quiz']["sections"][section]['questions'][question]["options"]):
-                        del quiz_dict['quiz']["sections"][section]['questions'][question]['options'][option]['correctAnswer']
-                    del quiz_dict['quiz']["sections"][section]['questions'][question]['answerDescription']
-
-        return quiz_dict
-
-    @classmethod
-    def add_quiz_quizshelf(cls, user_id, quizshelf, quiz_key=None):
-        # Todo: add unique together user_id, quiz_id
-        quiz = QuizBank.objects(id=quizshelf.quizId).first()
-        quiz_dict = quiz.to_long_dict()
-
-        if not quiz or not quiz.published or quiz.deleted:
-            raise DoesNotExist
-
-        if quiz_dict["quiz"]["protected"]:
-            if not quiz_key or not verify_signature(quiz_dict["quiz"]["title"].encode('utf-8'), quiz_key):
-                raise InvalidKey
-        quiz_exist = QuizShelf.objects(userId=user_id, quiz=quiz).first()
-        if quiz_exist:
-            if quiz_exist.deleted:
-                quiz_exist.update(deleted=False)
-                return quiz_exist.to_dict()
-
-            raise AlreadyExist
-
-        response = QuizShelf(userId=user_id,
-                             quiz=quiz,
-                             favourite=quizshelf.favourite).save()
-
-        return response.to_dict()
-
-    @classmethod
-    def update_quiz_quizshelf(cls, user_id, quizshelf):
-
-        quiz = QuizShelf.objects(userId=user_id, quiz__id=quizshelf.quizId).first()
-        if not quiz or not quiz.published or quiz.deleted:
-            raise DoesNotExist
-
-        quiz.favourite = quizshelf.favourite
-        quiz.deleted = quizshelf.deleted
-
-        return quiz.to_dict()
-
-    @classmethod
-    def delete_quiz_quizshelf(cls, user_id, quiz_id):
-
-        quiz = QuizShelf.objects(userId=user_id, id=quiz_id, deleted=False).first()
-        if not quiz:
-            raise DoesNotExist
-        quiz.update(deleted=True)
-
-        return "Removed from Quiz Shelf!"
-
-    @classmethod
-    def summary(cls, user_id):
-
-        quiz_added = QuizShelf.objects(userId=user_id, completed=True).count()
-        quiz_count = QuizShelf.objects(userId=user_id, deleted=False).count()
-
-        return {"completed": quiz_added, "total": quiz_count}
+    def session_jwt(cls, user_id, pp_id):
+        data = {"userId": user_id, "ppId": pp_id, "initiatedAt": datetime.utcnow()}
+        coll = db[pp_session]
+        inserted = coll.insert_one(data)
+        return str(inserted.inserted_id)

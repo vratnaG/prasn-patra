@@ -129,13 +129,19 @@ class PrasnPatra(BaseModel):
     expire: datetime = datetime.utcnow() + timedelta(days=5 * 365)
     scheduledResult: datetime = datetime.utcnow()
 
+    @validator('title')
+    def cant_empty(cls, v):
+        if not v.strip():
+            raise ValueError("required field cant be empty")
+        return v.strip()
+
 
 class PrasnPatraSettings(BaseModel):
     userId: str
     published: bool = False
     deleted: bool = False
-    created_at: datetime = datetime.utcnow()
-    updated_at: datetime = datetime.utcnow()
+    createdAt: datetime = datetime.utcnow()
+    updatedAt: datetime = datetime.utcnow()
 
 
 class Quiz(BaseModel):

@@ -1,22 +1,32 @@
 from ..models.db_models import QuizBank, QuizShelf, Reports
 from ..utils.logger import logger
-from ..models.request_models import Quiz
+from ..models.request_models import PrasnPatra
 from ..models.response_models import QuestionStat
 import datetime
 import json
+from src.app.connections import db
+from bson import ObjectId
+from src.app.utils.mongo_utils import refactor_object_id
+
+
+pp_bank = "prasn_patra"
+pp_reports = "pp_paaridanm"
+pp_shelf = "pp_sangrah"
+
 
 class QuizProcessor:
-    def __init__(self, quiz_id, answers):
+    def __init__(self, pp_id, answers):
         self.type_input = ['input-number', 'input-text', 'date']
         self.type_mcq = ['single-select-mcq', 'multi-select-mcq']
-        self.quiz_id = quiz_id
-        self.quiz = Quiz(**QuizBank.objects().get(id=quiz_id).quiz.to_dict())
+        self.pp_id = ObjectId(pp_id)
+        self.prasn_patra = None
         self.answers_sheet = {}
         self.report = {}
-        self.get_answer_sheet()
         self.answers = answers
         logger.error(self.answers)
-
+        prasn_patra = db[pp_bank].find_one({'_id': ObjectId(pp_id)})
+        print(prasn_patra)
+        self.prasn_patra = PrasnPatra(**prasn_patra)
         def correct_answers(options):
             ans = []
             for option in options:
@@ -24,7 +34,7 @@ class QuizProcessor:
                     ans.append(option.id)
             return ans
 
-        for section in self.quiz.sections:
+        for section in self.prasn_patra.sections:
 
             for ques in section.questions:
 
@@ -41,14 +51,12 @@ class QuizProcessor:
         return self.answers_sheet
 
     def get_report(self, user_id):
-        reports = Reports.objects(userId=user_id, quiz=self.quiz_id).first()
-        if reports:
-            results = reports.results_str()
-            results = json.loads(results)
-            # logger.warning(result["questionWise"])
-            # result["datetime"] = result["datetime"].isoformat()
-            return results
-        return []
+
+        look_up = {"userId": user_id, "ppId": self.pp_id}
+        exclude_include = {"reports": 1}
+        reports = db[pp_reports].find_one(look_up, exclude_include)
+
+        return reports["reports"]
 
     def eval_quiz(self, user_id):
         total_score = 0
@@ -56,7 +64,7 @@ class QuizProcessor:
         correct = 0
         partial_correct = 0
         total_max_score = 0
-        for section in self.quiz.sections:
+        for section in self.prasn_patra.sections:
             for ques in section.questions:
                 ans = self.answers.get(str(ques.id), None)
                 total_max_score += ques.evaluationScheme.maxScore
@@ -85,7 +93,8 @@ class QuizProcessor:
         for k in self.report:
             self.report[k] = self.report[k].dict()
         result = {
-            "datetime": datetime.datetime.now().isoformat(),
+            "sessionToken": None,
+            "finishedAt": datetime.datetime.now().isoformat(),
             "totalScore": total_score,
             "totalMaxScore": total_max_score,
             "totalQuestion": len(self.answers_sheet),
@@ -95,16 +104,13 @@ class QuizProcessor:
             "unAttempted": len(self.answers_sheet)-attempted,
             "questionWise": self.report
         }
-        QuizShelf.objects().get(quiz=QuizBank.objects().get(id=self.quiz_id), userId=user_id).update(completed=True)
-        reports = Reports.objects(userId=user_id, quiz=QuizBank.objects().get(id=self.quiz_id)).first()
-        if reports:
-            results = json.loads(reports.results_str())
-            results.append(result)
-            reports.update(results=json.dumps(results))
-        else:
-            Reports(quiz=QuizBank.objects().get(id=self.quiz_id), userId=user_id, results=json.dumps([result])).save()
+        look_up = {"userId": user_id, "ppId": self.pp_id}
+        values = {"$set": {"completed": True}}
+        _ = db[pp_shelf].update_one(look_up, values)
 
-        # result["datetime"] = result["datetime"].isoformat()
+        values = {"$push": {"reports": result}}
+        db[pp_reports].update_one(look_up, values, upsert=True)
+
         return result
 
     def eval_single_type(self, question, answer):

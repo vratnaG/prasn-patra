@@ -32,7 +32,6 @@ def refactor_object_id(doc):
         doc["id"] = doc["_id"]
         del doc["_id"]
     for key in doc:
-        print(type(doc[key]))
         if type(doc[key]) == ObjectId:
             doc[key] = str(doc[key])
     return doc

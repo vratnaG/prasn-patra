@@ -1,0 +1,36 @@
+version: '3'
+
+services:
+  postgres:
+    image: postgres
+    volumes:
+      - ~/externaldrive/kc_data:/var/lib/postgresql/data
+    restart: always
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: Very0ifficult
+    ports:
+      - 5432:5432
+  keycloak:
+      image: quay.io/keycloak/keycloak:10.0.1
+      environment:
+        DB_VENDOR: POSTGRES
+        DB_ADDR: postgres
+        DB_DATABASE: keycloak
+        DB_USER: keycloak
+        DB_SCHEMA: public
+        DB_PASSWORD: Very0ifficult
+        KEYCLOAK_USER: admin
+        KEYCLOAK_PASSWORD: Very0ifficult
+        PROXY_ADDRESS_FORWARDING: "true"
+        # Uncomment the line below if you want to specify JDBC parameters. The parameter below is just an example, and it shouldn't be used in production without knowledge. It is h$
+        #JDBC_PARAMS: "ssl=true"
+      ports:
+        - 8002:8080
+      depends_on:
+        - postgres
+networks:
+  default:
+    external:
+      name: dev_net

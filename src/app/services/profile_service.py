@@ -1,7 +1,6 @@
 from ..models.db_models import UserProfile
 from ..exceptions.service_exceptions import AlreadyExist, DoesNotExist
 
-
 class ProfileService:
 
     @classmethod

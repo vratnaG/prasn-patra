@@ -5,12 +5,15 @@ from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNot
 from ..exceptions.service_exceptions import OperationNotPossible
 from src.app.authentication import generate_key
 from src.app.utils.mongo_utils import refactor_object_id
+from bson import ObjectId
+import jwt
 import datetime
-from bson import json_util, ObjectId
-import json
 
 db.prasn_patra.create_index([("$**", "text")], default_language='english',language_override="text_language")
-
+pp_bank = "prasn_patra"
+pp_reports = "pp_paaridanm"
+pp_shelf = "pp_sangrah"
+pp_session = "pp_session"
 
 
 class PrasnPatraService:
@@ -20,7 +23,7 @@ class PrasnPatraService:
         default_settings = PrasnPatraSettings(userId=user_id).dict()
         prasn_patra_dict = pp.dict()
         pp_dict = {**prasn_patra_dict, **default_settings}
-        coll = db["prasn_patra"]
+        coll = db[pp_bank]
         inserted = coll.insert_one(pp_dict)
         return {"message": "created", "id": str(inserted.inserted_id)}
 
@@ -36,7 +39,7 @@ class PrasnPatraService:
         look_up = {"_id": ObjectId(pp_id), "userId": user_id}
         values = {'$set': prasn_patra_dict}
         exclude_include = {"_id": 1}
-        coll = db["prasn_patra"]
+        coll = db[pp_bank]
 
         ppExist = coll.find(look_up, exclude_include)
 
@@ -44,7 +47,7 @@ class PrasnPatraService:
             raise DoesNotExist
 
         # Quiz is already taken
-        if QuizReport.objects(quizBank=pp_id):
+        if db[pp_shelf].find_one({"ppId": ObjectId(pp_id), "completed": True}):
             raise OperationNotPossible
 
         result = coll.update_many(look_up, values)
@@ -55,7 +58,7 @@ class PrasnPatraService:
         look_up = {"userId": user_id, "deleted": False}
         exclude_include = {"sections": 0, "instructions": 0, "userId":  0}
 
-        coll = db["prasn_patra"]
+        coll = db[pp_bank]
         cur = coll.find(look_up, exclude_include).skip(offset).limit(limit)
 
         response = []
@@ -66,7 +69,6 @@ class PrasnPatraService:
             )
 
         return response
-
 
     @classmethod
     def get_prasn_patra_detail(cls, user_id, pp_id):
@@ -84,24 +86,43 @@ class PrasnPatraService:
         return refactor_object_id(doc)
 
     @classmethod
+    def clone_prasn_patra(cls, user_id, pp_id):
+        look_up = {"_id": ObjectId(pp_id), "userId": user_id}
+        coll = db["prasn_patra"]
+        doc = coll.find_one(look_up)
+
+        if not doc:
+            raise DoesNotExist
+
+        default_settings = PrasnPatraSettings(userId=user_id).dict()
+
+        del doc["_id"]
+        doc["title"] = doc["title"] + " Clone"
+        pp_dict = {**doc, **default_settings}
+
+        inserted = coll.insert_one(pp_dict)
+        return {"message": "cloned", "id": str(inserted.inserted_id)}
+
+    @classmethod
     def get_key_prasn_patra(cls, user_id, pp_id):
         look_up = {"_id": ObjectId(pp_id), "userId": user_id}
-        exclude_include = {"title": 1}
+        exclude_include = {"title": 1, "createdAt": 1}
         coll = db["prasn_patra"]
         cur = coll.find(look_up, exclude_include)
 
         result = list(cur)
         if not len(result):
             raise DoesNotExist
-
-        return {"key": generate_key(result[0]["title"].encode('utf-8'))}
+        print(result[0])
+        data = result[0]["title"]+str(result[0]["createdAt"])
+        return {"key": generate_key(data.encode('utf-8'))}
 
     @classmethod
     def delete_prasn_patra(cls, user_id, pp_id):
 
         look_up = {"_id": ObjectId(pp_id), "userId": user_id}
         values = {'$set': {"deleted": True}}
-        coll = db["prasn_patra"]
+        coll = db[pp_bank]
 
         ppExist = coll.find(look_up, {})
 
@@ -117,7 +138,7 @@ class PrasnPatraService:
         exclude_include = {}
         values = {"$set": {"published": True}}
 
-        coll = db["prasn_patra"]
+        coll = db[pp_bank]
         cur = coll.find(look_up, exclude_include)
 
         result = list(cur)
@@ -131,7 +152,6 @@ class PrasnPatraService:
             return {"message": "published", "documents_updated": result.modified_count}
 
         raise OperationNotPossible
-
 
     @classmethod
     def refactor_question_ids(cls, quiz):
@@ -148,14 +168,57 @@ class PrasnPatraService:
                     option.id = o+1
         return quiz
 
-
     @classmethod
     def is_valid_for_publish(cls, doc):
         return True, False
 
-
     @classmethod
     def summary(cls, user_id):
-        total = QuizBank.objects(userId=user_id, deleted=False).count()
-        quiz_count = QuizBank.objects(userId=user_id, deleted=False, published=True).count()
-        return {"published": quiz_count, "total": total}
+        look_up = {"userId": user_id, "deleted": False}
+        exclude_include = {"_id": 1}
+
+        coll_pp = db[pp_bank]
+        total = coll_pp.find(look_up, exclude_include).count()
+
+        look_up["published"] = True
+        completed = coll_pp.find(look_up, exclude_include).count()
+
+        return {"completed": completed, "total": total}
+
+    @classmethod
+    def stats_time_line(cls, user_id, pp_id, skip: int = 0, limit: int = 20, start_time=None, end_time=None):
+        look_up = {'_id': ObjectId(pp_id), "userId": user_id}
+        exclude_include = {"protected": 1}
+
+        coll = db[pp_bank]
+        pp_exist = coll.find_one(look_up, exclude_include)
+
+        if not pp_exist:
+            raise DoesNotExist
+        look_up = {"ppId": pp_id}
+        exclude_include = {"initiatedAt": 1}
+        if pp_exist["protected"]:
+            exclude_include["userId"] = 1
+
+        if start_time:
+            look_up["initiatedAt"] = {"$gte": start_time}
+
+        if end_time:
+            if "initiatedAt" in look_up:
+                look_up["initiatedAt"]["$lt"] = end_time
+            else:
+                look_up["initiatedAt"] = {"$lt": end_time}
+
+        print(look_up)
+
+        coll = db[pp_session]
+        total_count = coll.find(look_up, exclude_include).count()
+        cur = coll.find(look_up, exclude_include).skip(skip).limit(limit)
+        data = []
+
+        for doc in cur:
+            data.append(
+                refactor_object_id(doc)
+            )
+
+        return {"total": total_count, "data": data}
