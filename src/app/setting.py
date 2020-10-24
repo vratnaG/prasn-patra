@@ -5,7 +5,7 @@ APP_VERSION="0.0.1"
 API_PREFIX=os.environ.get('API_PREFIX', "")
 MONGO_CONNECTION_STRING=os.environ['MONGO_CONN_STR']
 #MONGO_CONNECTION_STRING="mongodb://root:example_pwd@localhost:27017/prasnpatra?authSource=admin"
-KEYCLOAK_URL=os.environ.get('KEYCLOAK_URL', "http://localhost:8002/auth/")
+KEYCLOAK_URL=os.environ.get('KEYCLOAK_URL', "http://192.168.43.157:8002/auth/")
 KEYCLOAK_REALM=os.environ.get('KEYCLOAK_REALM', "Prasn-Patra")
 KEYCLOAK_CLIENT=os.environ.get('KEYCLOAK_CLIENT', "prasn-patra-ui")
 KEYCLOAK_SECRETE=os.environ.get('KEYCLOAK_SECRETE', None)

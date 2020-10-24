@@ -6,7 +6,6 @@ from ..exceptions.service_exceptions import OperationNotPossible
 from src.app.authentication import generate_key
 from src.app.utils.mongo_utils import refactor_object_id
 from bson import ObjectId
-import jwt
 import datetime
 
 db.prasn_patra.create_index([("$**", "text")], default_language='english',language_override="text_language")
@@ -222,3 +221,55 @@ class PrasnPatraService:
             )
 
         return {"total": total_count, "data": data}
+
+    @classmethod
+    def stats_quiz_uses(cls,user_id,pp_id,start_date=None,end_date=None):
+
+        col =db[pp_session]
+        res = col.aggregate( [
+        { 
+            '$match': { 
+            'userId': user_id,
+            'ppId': pp_id,
+            'initiatedAt':{'$gte': start_date, '$lt': end_date }
+          
+        } ,
+        },
+        { 
+            '$group': { 
+            '_id': { 'dateYMD': { 
+            '$dateFromParts' : {
+                'year': { '$year': "$_id" }, 
+                'month': { '$month': "$_id" }, 
+                'day': { '$dayOfMonth': "$_id" }
+            }
+        } }, 
+        'count': { '$sum': 1 } 
+        } 
+        },
+        { 
+        '$sort': { "_id.dateYMD" : -1 } 
+        },
+        { 
+        '$project': { 
+        '_id': 0, 
+        'count': 1, 
+        'dateDMY': { '$dateToString': { 'date': "$_id.dateYMD", 'format': "%d-%m-%Y" } } 
+        } 
+        }
+        ] ) 
+
+        return list(res)
+
+
+
+
+
+
+
+
+
+
+
+
+
