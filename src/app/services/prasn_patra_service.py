@@ -229,19 +229,17 @@ class PrasnPatraService:
         res = col.aggregate( [
         { 
             '$match': { 
-            'userId': user_id,
             'ppId': pp_id,
-            'initiatedAt':{'$gte': start_date, '$lt': end_date }
-          
-        } ,
+            'initiatedAt':{'$gte': start_date, '$lte': end_date }          
+            } ,
         },
         { 
             '$group': { 
             '_id': { 'dateYMD': { 
             '$dateFromParts' : {
-                'year': { '$year': "$_id" }, 
-                'month': { '$month': "$_id" }, 
-                'day': { '$dayOfMonth': "$_id" }
+                'year': { '$year': "$initiatedAt" }, 
+                'month': { '$month': "$initiatedAt" }, 
+                'day': { '$dayOfMonth': "$initiatedAt" }
             }
         } }, 
         'count': { '$sum': 1 } 
@@ -258,9 +256,58 @@ class PrasnPatraService:
         } 
         }
         ] ) 
-
+        print("!!!!!")
         return list(res)
 
+
+    @classmethod
+    def candidate_list(cls, user_id, pp_id, skip: int = 0, limit: int = 20, start_time=None, end_time=None):
+        look_up = {'_id': ObjectId(pp_id), "userId": user_id}
+        exclude_include = {"protected": 1}
+
+        coll = db[pp_bank]
+        pp_exist = coll.find_one(look_up, exclude_include)
+
+        if not pp_exist:
+            raise DoesNotExist
+        look_up = {"ppId": pp_id}
+        exclude_include = {"initiatedAt": 1}
+        if pp_exist["protected"]:
+            exclude_include["userId"] = 1
+
+        if start_time:
+            look_up["initiatedAt"] = {"$gte": start_time}
+
+        if end_time:
+            if "initiatedAt" in look_up:
+                look_up["initiatedAt"]["$lt"] = end_time
+            else:
+                look_up["initiatedAt"] = {"$lt": end_time}
+
+        coll = db[pp_session]
+        total_count = coll.find(look_up, exclude_include).count()
+        cur = coll.find(look_up, exclude_include).skip(skip).limit(limit)
+        data = []
+        candidate_ids =  []
+        for doc in cur:
+            candidate_ids.append(ObjectId(doc["userId"]))
+            data.append(
+                refactor_object_id(doc)
+            )
+        print(candidate_ids)
+
+        profiles = db['user_profile'].find({'_id': {'$in': candidate_ids}}, {'_id': 1, 'avatarUrl': 1, 'name': 1})
+        profiles_dict = {}
+        for item in profiles:
+            profiles_dict[str(item["_id"])] = item
+        print(profiles_dict)
+
+        for item in data:
+            item["userName"] = profiles_dict[item["userId"]]["name"]
+            item["userAvatarUrl"] = profiles_dict[item["userId"]]["avatarUrl"]
+
+
+        return data
 
 
 

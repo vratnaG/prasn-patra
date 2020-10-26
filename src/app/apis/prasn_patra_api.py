@@ -120,3 +120,11 @@ async def stats_quiz_uses(user_id, pp_id, start_time: datetime = None, end_time:
         return PrasnPatraService.stats_quiz_uses(user_id, pp_id, start_time, end_time)
     except Exception as e:
         return JSONResponse(status_code=400, content=str(e))
+
+@router.get("/user/{user_id}/prasn-patra/{pp_id}/candidate-list/")
+async def stats_time_line(user_id, pp_id, skip: int = 0, limit: int = 20, start_time: datetime = None, end_time: datetime = None):
+
+    try:
+        return PrasnPatraService.candidate_list(user_id, pp_id, skip, limit, start_time, end_time)
+    except Exception as e:
+        return JSONResponse(status_code=400, content=str(e))
