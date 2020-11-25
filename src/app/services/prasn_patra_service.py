@@ -16,7 +16,7 @@ pp_session = "pp_session"
 
 
 class PrasnPatraService:
-
+    
     @classmethod
     def create_prasn_patra(cls, user_id, pp: PrasnPatra):
         default_settings = PrasnPatraSettings(userId=user_id).dict()
@@ -58,7 +58,7 @@ class PrasnPatraService:
         exclude_include = {"sections": 0, "instructions": 0, "userId":  0}
 
         coll = db[pp_bank]
-        cur = coll.find(look_up, exclude_include).skip(offset).limit(limit)
+        cur = coll.find(look_up, exclude_include).sort([("createdAt", -1)]).skip(offset).limit(limit)
 
         response = []
         for doc in cur:
@@ -138,13 +138,11 @@ class PrasnPatraService:
         values = {"$set": {"published": True}}
 
         coll = db[pp_bank]
-        cur = coll.find(look_up, exclude_include)
+        doc = coll.find_one(look_up)
 
-        result = list(cur)
-        if not len(result):
+        if not len(doc):
             raise DoesNotExist
-
-        doc = result[0]
+        print(doc)
         valid, error = cls.is_valid_for_publish(doc)
         if valid:
             result = coll.update_many(look_up, values)
@@ -169,7 +167,22 @@ class PrasnPatraService:
 
     @classmethod
     def is_valid_for_publish(cls, doc):
-        return True, False
+        error = []
+        if not len(doc["sections"]):
+            error.append({"error_code": "no_data"})
+            return False, error
+        
+        for secId, sec in enumerate(doc["sections"]):
+            if not len(sec["questions"]):
+                error.append({"error_code": "empty_section", "detaids":{"section": secId}})
+                continue
+            for qid, ques in enumerate(sec["questions"]):
+                if not len(ques["options"]) or not (ques["questionDescription"]["text"] or ques["questionDescription"]["attachments"]):
+                    error.append({"error_code": "empty_question", "detaids":{"section": secId, "question": qid}})
+                    continue
+        if len(error):
+            return False, error
+        return True, error
 
     @classmethod
     def summary(cls, user_id):

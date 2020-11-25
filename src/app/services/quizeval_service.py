@@ -1,28 +1,30 @@
 from ..models.db_models import QuizBank, QuizShelf, Reports
 from ..utils.logger import logger
-from ..models.request_models import PrasnPatra
+from ..models.request_models import PrasnPatra, CandidateResponse
 from ..models.response_models import QuestionStat
 import datetime
 import json
 from src.app.connections import db
 from bson import ObjectId
 from src.app.utils.mongo_utils import refactor_object_id
+from ..exceptions.service_exceptions import ResultNotAvailable
 
 
 pp_bank = "prasn_patra"
 pp_reports = "pp_paaridanm"
 pp_shelf = "pp_sangrah"
-
+pp_session = "pp_session"
 
 class QuizProcessor:
-    def __init__(self, pp_id, answers):
+    def __init__(self, pp_id, candidate_response):
         self.type_input = ['input-number', 'input-text', 'date']
         self.type_mcq = ['single-select-mcq', 'multi-select-mcq']
         self.pp_id = ObjectId(pp_id)
         self.prasn_patra = None
         self.answers_sheet = {}
         self.report = {}
-        self.answers = answers
+        self.candidate_response = candidate_response.dict()
+        self.answers = candidate_response.response
         logger.error(self.answers)
         prasn_patra = db[pp_bank].find_one({'_id': ObjectId(pp_id)})
         print(prasn_patra)
@@ -50,13 +52,22 @@ class QuizProcessor:
     def get_answer_sheet(self):
         return self.answers_sheet
 
-    def get_report(self, user_id):
+    @classmethod
+    def get_report(self, pp_id, user_id):
+        # look_up = {"_id": self.pp_id}
+        # pp = db[pp_bank].find_one(look_up)
+        # if pp:
+        #     if pp["scheduledResult"] > datetime.datetime.utcnow():
+        #         raise ResultNotAvailable(pp["scheduledResult"].isoformat())
 
-        look_up = {"userId": user_id, "ppId": self.pp_id}
-        exclude_include = {"reports": 1}
-        reports = db[pp_reports].find_one(look_up, exclude_include)
-
-        return reports["reports"]
+        # look_up = {"userId": user_id, "ppId": pp_id}
+        # exclude_include = {"reports": 1}
+        # reports = db[pp_reports].find_one(look_up, exclude_include)
+        # return reports["reports"]
+        look_up = {"userId": user_id, "ppId": pp_id, "completed": True}
+        reports = db[pp_session].find(look_up, {"report": 1})
+        reports = [doc["report"] for doc in reports]
+        return reports
 
     def eval_quiz(self, user_id):
         total_score = 0
@@ -93,8 +104,7 @@ class QuizProcessor:
         for k in self.report:
             self.report[k] = self.report[k].dict()
         result = {
-            "sessionToken": None,
-            "finishedAt": datetime.datetime.now().isoformat(),
+            "finishedAt": datetime.datetime.utcnow().isoformat(),
             "totalScore": total_score,
             "totalMaxScore": total_max_score,
             "totalQuestion": len(self.answers_sheet),
@@ -102,15 +112,21 @@ class QuizProcessor:
             "partialCorrect": partial_correct,
             "attempted": attempted,
             "unAttempted": len(self.answers_sheet)-attempted,
-            "questionWise": self.report
+            "questionWise": self.report,
+            "userResponse": self.answers
         }
         look_up = {"userId": user_id, "ppId": self.pp_id}
         values = {"$set": {"completed": True}}
         _ = db[pp_shelf].update_one(look_up, values)
 
-        values = {"$push": {"reports": result}}
-        db[pp_reports].update_one(look_up, values, upsert=True)
-
+        # values = {"$push": {"reports": result}}
+        # db[pp_reports].update_one(look_up, values, upsert=True)
+        
+        look_up = {"_id": ObjectId(self.candidate_response["sessionId"]), "userId": user_id, "ppId": str(self.pp_id), "completed": False}
+        values = {"$set": {"startedAt": self.candidate_response["startedAt"], "completed": True, "report": result}}
+        print(look_up)
+        r = db[pp_session].update_one(look_up, values)
+        print(r)
         return result
 
     def eval_single_type(self, question, answer):

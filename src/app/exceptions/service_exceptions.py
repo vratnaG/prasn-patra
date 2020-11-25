@@ -19,3 +19,6 @@ class OperationNotPossible(Exception):
 class InvalidKey(Exception):
     def __str__(self):
         return "Invalid Key"
+
+class ResultNotAvailable(Exception):
+    pass

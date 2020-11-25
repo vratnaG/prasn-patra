@@ -25,3 +25,5 @@ def connect_fs():
 
 fs = connect_fs()
 db = connect_pymongo()
+
+# db["prasn_patra"].create_index([('createdAt', -1)], name='sort')

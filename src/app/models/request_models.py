@@ -211,3 +211,8 @@ class Profile(BaseModel):
     gender: Optional[Gender]
     dob: datetime = None
     relation: Relation
+
+class CandidateResponse(BaseModel):
+    sessionId: str
+    startedAt: datetime
+    response: dict

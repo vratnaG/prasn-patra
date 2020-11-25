@@ -55,7 +55,7 @@ class PrasnPatraShelfService:
                 raise InvalidKey
 
         look_up = {"ppId": ObjectId(prasn_patra.ppId), "userId": user_id}
-        values = {"$set": {"favourite": False, "completed": False, "deleted": False, "created_at": datetime.utcnow()}}
+        values = {"$set": {"favourite": False, "completed": False, "deleted": False, "createdAt": datetime.utcnow()}}
         coll = db[pp_sangrah]
         is_added = coll.find_one(look_up)
         if is_added and not is_added["deleted"]:
@@ -71,7 +71,7 @@ class PrasnPatraShelfService:
         exclude_include = {"userId": 0, "deleted": 0}
 
         coll = db[pp_sangrah]
-        result = coll.find(look_up, exclude_include).skip(offset).limit(limit)
+        result = coll.find(look_up, exclude_include).sort([("createdAt", -1)]).skip(offset).limit(limit)
 
         response = []
 
@@ -108,7 +108,8 @@ class PrasnPatraShelfService:
         coll = db[pp_sangrah]
         cur = coll.find(look_up, exclude_include)
         if not len(list(cur)):
-            cls.add_prasn_patra_shelf(user_id, PrasnPatraShelf(**look_up), quiz_key)
+            pp =  {"ppId": pp_id, "userId": user_id}
+            cls.add_prasn_patra_shelf(user_id, PrasnPatraShelf(**pp), quiz_key)
 
         session_id = cls.session_jwt(user_id, pp_id)
         doc = result[0]
@@ -142,7 +143,7 @@ class PrasnPatraShelfService:
 
     @classmethod
     def session_jwt(cls, user_id, pp_id):
-        data = {"userId": user_id, "ppId": pp_id, "initiatedAt": datetime.utcnow()}
+        data = {"userId": user_id, "ppId": pp_id, "initiatedAt": datetime.utcnow(), "completed": False}
         coll = db[pp_session]
         inserted = coll.insert_one(data)
         return str(inserted.inserted_id)

@@ -26,7 +26,7 @@ async def get_user_profiles(source_user_id):
                         content=ProfileService.get_profiles(source_user_id))
 
 
-@router.put("/user/{source_user_id}/profile/{user_id}", dependencies=[Depends(validate_user)])
+@router.put("/user/{source_user_id}/profile/{user_id}")#, dependencies=[Depends(validate_user)])
 async def update_user_profile(source_user_id, user_id, profile: Profile):
     try:
         return JSONResponse(status_code=200,
