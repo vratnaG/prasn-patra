@@ -95,10 +95,10 @@ async def publish_prasn_patra(user_id, pp_id):
 
 @router.get("/user/{user_id}/prasn-patra/{pp_id}/key/")
 async def get_key_prassn_patra(user_id, pp_id):
-    try:
-        return PrasnPatraService.get_key_prasn_patra(user_id, pp_id)
-    except Exception as e:
-        return JSONResponse(status_code=400, content=str(e))
+    # try:
+    return PrasnPatraService.get_key_prasn_patra(user_id, pp_id)
+    # except Exception as e:
+    #     return JSONResponse(status_code=400, content=str(e))
 
 
 @router.get("/user/{user_id}/summary/prasn-patra/")

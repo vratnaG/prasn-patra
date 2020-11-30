@@ -114,7 +114,7 @@ class PrasnPatra(BaseModel):
     logo: str = "http://picsum.photos/150"
 
     title: str
-    subTitle: str = None
+    category: str = None
 
     tags: List[str]
     instructions: DescriptionBody
@@ -149,7 +149,7 @@ class Quiz(BaseModel):
     language: str
     logo: str = "http://picsum.photos/150"
     title: str
-    subTitle: str = None
+    category: str = None
     type: QuizType
     maxTimeSec: int = 0
     protected: bool = False

@@ -20,7 +20,13 @@ class PrasnPatraService:
     @classmethod
     def create_prasn_patra(cls, user_id, pp: PrasnPatra):
         default_settings = PrasnPatraSettings(userId=user_id).dict()
-        prasn_patra_dict = pp.dict()
+
+        prasn_patra, questions_count, max_score = cls.refactor_question_ids(pp)
+        prasn_patra_dict = prasn_patra.dict()
+        prasn_patra_dict["quesCount"] = questions_count
+        prasn_patra_dict["maxScore"] = max_score
+        prasn_patra_dict["rating"] = "--"
+
         pp_dict = {**prasn_patra_dict, **default_settings}
         coll = db[pp_bank]
         inserted = coll.insert_one(pp_dict)
@@ -32,8 +38,10 @@ class PrasnPatraService:
         # Todo: Quiz can be updated valid update policy like reset attempted, date-validation,
         # Todo: If question are deleted or added in any of language other language quiz will also update
         # Todo: verify valid dates shlould be future dates result announcement/expiry must be grater than publish
-        prasn_patra = cls.refactor_question_ids(pp)
+        prasn_patra, questions_count, max_score = cls.refactor_question_ids(pp)
         prasn_patra_dict = prasn_patra.dict()
+        prasn_patra_dict["quesCount"] = questions_count
+        prasn_patra_dict["maxScore"] = max_score
 
         look_up = {"_id": ObjectId(pp_id), "userId": user_id}
         values = {'$set': prasn_patra_dict}
@@ -153,17 +161,18 @@ class PrasnPatraService:
     @classmethod
     def refactor_question_ids(cls, quiz):
         qid = 0
+        max_score = 0
         for s, section in enumerate(quiz.sections):
             section.id = s+1
 
             for q, ques in enumerate(section.questions):
                 qid += 1
                 ques.id = str(qid)
-
+                max_score += float(ques.evaluationScheme.maxScore)
                 for o, option in enumerate(ques.options):
 
                     option.id = o+1
-        return quiz
+        return quiz, qid, max_score
 
     @classmethod
     def is_valid_for_publish(cls, doc):

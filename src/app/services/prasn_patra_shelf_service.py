@@ -77,7 +77,7 @@ class PrasnPatraShelfService:
 
         for item in result:
             look_up = {"_id": item["ppId"]}
-            exclude_include = {"logo": 1, "title": 1, "subTitle": 1, "language": 1, "expire": 1, "completed": 1 }
+            exclude_include = {"sections": 0}
 
             coll = db[pp_bank]
             cur = coll.find(look_up, exclude_include)

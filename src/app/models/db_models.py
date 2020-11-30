@@ -28,14 +28,14 @@ class Quiz(DynamicDocument):
     language = ReferenceField(Language)
     logo = StringField(null=True)
     title = StringField()
-    subTitle = StringField(null=True)
+    category = StringField(null=True)
     sections = ListField(DictField())
     protected = BooleanField()
     created = DateTimeField(default=datetime.datetime.utcnow())
     meta = {'indexes': [
-        {'fields': ['$title', "$subTitle"],
+        {'fields': ['$title', "$category"],
          'language_override': "dummy",
-         'weights': {'title': 10, 'subTitle': 2}
+         'weights': {'title': 10, 'category': 2}
          }
     ]}
 
@@ -60,7 +60,7 @@ class QuizBank(Document):
             "code": str(self.quiz.code),
             "logo": self.quiz.logo,
             "title": self.quiz.title,
-            "subTitle": self.quiz.subTitle,
+            "category": self.quiz.category,
             "language": self.quiz.language.name,
             "protected": self.quiz.protected,
             "published": self.published,
@@ -76,7 +76,7 @@ class QuizBank(Document):
             "code": str(self.quiz.code),
             "logo": self.quiz.logo,
             "title": self.quiz.title,
-            "subTitle": self.quiz.subTitle,
+            "category": self.quiz.category,
             "language": self.quiz.language.name,
             "protected": self.quiz.protected,
             "sections": len(self.quiz.sections),
@@ -126,7 +126,7 @@ class QuizShelf(Document):
             "logo": self.quiz.quiz.logo,
             "language": self.quiz.quiz.language.name,
             "title": self.quiz.quiz.title,
-            "subTitle": self.quiz.quiz.subTitle,
+            "category": self.quiz.quiz.category,
             "completed": self.completed,
             "favourite": self.favourite,
         }

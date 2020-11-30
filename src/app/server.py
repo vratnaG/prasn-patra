@@ -38,25 +38,25 @@ app.include_router(
     tags=["Profile"],
 )
 
-app.include_router(
-    quizbank_api.router,
-    tags=["Quiz Bank"],
-)
+
 app.include_router(
     prasn_patra_shelf_api.router,
-    tags=["Quiz Shelf"],
+    tags=["Prasn Patra Shelf"],
 )
+# app.include_router(
+#     quizbank_api.router,
+#     tags=["Quiz Bank"],
+# )
 
-
-app.include_router(
-    tags_api.router,
-    tags=["Quiz Tag"],
-)
-
-app.include_router(
-    instructions_api.router,
-    tags=["Instructions"],
-)
+# app.include_router(
+#     tags_api.router,
+#     tags=["Quiz Tag"],
+# )
+#
+# app.include_router(
+#     instructions_api.router,
+#     tags=["Instructions"],
+# )
 
 app.include_router(
     quizeval_api.router,
