@@ -51,6 +51,7 @@ class EvaluationScheme(BaseModel):
     negMarkFraction: float = 0
     partialScore: bool = False
     maxScore: float = 1
+    maxTimeSec: int = 0
 
 
 class Attachment(BaseModel):
