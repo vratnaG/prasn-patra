@@ -29,6 +29,7 @@ class QuizProcessor:
         prasn_patra = db[pp_bank].find_one({'_id': ObjectId(pp_id)})
         print(prasn_patra)
         self.prasn_patra = PrasnPatra(**prasn_patra)
+
         def correct_answers(options):
             ans = []
             for option in options:

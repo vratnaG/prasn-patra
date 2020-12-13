@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from .auth import auth
 from .setting import APP_NAME, APP_DESCRIPTION, APP_VERSION, API_PREFIX
 from .apis import core_api, prasn_patra_shelf_api, quizbank_api, quizeval_api,\
     tags_api, instructions_api, prasn_patra_search_api, profile_api, prasn_patra_api
@@ -21,6 +22,11 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+app.include_router(
+    auth.router,
+    tags=["Auth"],
 )
 
 app.include_router(
