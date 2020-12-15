@@ -3,7 +3,7 @@ from starlette.responses import JSONResponse
 from ..models.request_models import Profile
 from ..services.profile_service import ProfileService
 from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist
-from src.app.authentication import validate_user
+# from src.app.authentication import validate_user
 
 router = APIRouter()
 
