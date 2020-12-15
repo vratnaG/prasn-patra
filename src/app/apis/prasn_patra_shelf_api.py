@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Header, Depends
 from typing import Optional
 from starlette.responses import JSONResponse
 from ..models.request_models import QuizShelf, PrasnPatraShelf
 from ..services.prasn_patra_shelf_service import PrasnPatraShelfService
 from ..exceptions.service_exceptions import AlreadyExist, InvalidQuizId, DoesNotExist, InvalidKey
+from src.app.auth.auth_service import user_authorize
 from bson import ObjectId
 
 router = APIRouter()
@@ -20,12 +21,12 @@ async def add_prasn_patra(user_id, quiz_shelf: PrasnPatraShelf, quiz_key: Option
         return JSONResponse(status_code=403, content=str(e))
 
 
-@router.get("/user/{user_id}/prasn-patra-shelf/")
+@router.get("/user/{user_id}/prasn-patra-shelf/", dependencies=[Depends(user_authorize)])
 async def get_prasn_patra_list(user_id, skip: int = 0, limit: int = 10):
     return PrasnPatraShelfService.get_prasn_patra_list(user_id, skip, limit)
 
 
-@router.get("/user/{user_id}/prasn-patra-shelf/{pp_id}/")
+@router.get("/user/{user_id}/prasn-patra-shelf/{pp_id}/", dependencies=[Depends(user_authorize)])
 async def get_prasn_patra(user_id, pp_id, quiz_key: Optional[str] = Header(None)):
     try:
         return PrasnPatraShelfService.get_prasn_patra(user_id, pp_id, quiz_key)

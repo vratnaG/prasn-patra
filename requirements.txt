@@ -6,3 +6,4 @@ python-jose
 passlib
 bcrypt
 google-auth
+fastapi-jwt-auth

@@ -1,10 +1,12 @@
-from fastapi import FastAPI
-from .auth import auth
+from fastapi import FastAPI, Request
+from .auth import auth_service
 from .setting import APP_NAME, APP_DESCRIPTION, APP_VERSION, API_PREFIX
 from .apis import core_api, prasn_patra_shelf_api, quizbank_api, quizeval_api,\
     tags_api, instructions_api, prasn_patra_search_api, profile_api, prasn_patra_api
 from starlette.middleware.cors import CORSMiddleware
 from .connections import connect_mongodb
+from fastapi.responses import JSONResponse
+from fastapi_jwt_auth.exceptions import AuthJWTException
 
 db = connect_mongodb()
 
@@ -24,8 +26,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.exception_handler(AuthJWTException)
+def authjwt_exception_handler(request: Request, exc: AuthJWTException):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.message}
+    )
+
 app.include_router(
-    auth.router,
+    auth_service.router,
     tags=["Auth"],
 )
 
