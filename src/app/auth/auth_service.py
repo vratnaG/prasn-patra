@@ -169,3 +169,12 @@ def user_authorize(user_id, Authorize: AuthJWT = Depends()):
         raise HTTPException(status_code=400, detail="user profile not found")
 
     return user_exist.to_dict()
+
+
+def user_authenticate(source_user_id, Authorize: AuthJWT = Depends()):
+    Authorize.jwt_required()
+    master_user = Authorize.get_jwt_subject()
+    if master_user != source_user_id:
+        raise HTTPException(status_code=401, detail="user profile not found")
+
+    return master_user
