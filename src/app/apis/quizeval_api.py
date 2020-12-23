@@ -11,14 +11,14 @@ router = APIRouter()
 # TODO: Quiz Evaluation API
 @router.get("/user/{user_id}/quizbank/{quiz_id}/evaluate", dependencies=[Depends(user_authorize)])
 async def result_quiz_quizshelf(user_id, quiz_id):
-    result = QuizProcessor.get_report(quiz_id, user_id)
-    return result
-    # try:
-        
-    # except ResultNotAvailable as e:
-    #     return JSONResponse(status_code=409, content=str(e))
-    # except Exception as e:
-    #     return JSONResponse(status_code=400, content=str(e))
+
+    try:
+        result = QuizProcessor.get_report(quiz_id, user_id)
+        return result
+    except ResultNotAvailable as e:
+        return JSONResponse(status_code=409, content=str(e))
+    except Exception as e:
+        return JSONResponse(status_code=400, content=str(e))
 
 @router.post("/user/{user_id}/quizbank/{quiz_id}/evaluate", dependencies=[Depends(user_authorize)])
 async def submit_quiz_quizshelf(user_id, quiz_id, answers: CandidateResponse):

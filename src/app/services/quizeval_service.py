@@ -55,16 +55,14 @@ class QuizProcessor:
 
     @classmethod
     def get_report(self, pp_id, user_id):
-        # look_up = {"_id": self.pp_id}
-        # pp = db[pp_bank].find_one(look_up)
-        # if pp:
-        #     if pp["scheduledResult"] > datetime.datetime.utcnow():
-        #         raise ResultNotAvailable(pp["scheduledResult"].isoformat())
 
-        # look_up = {"userId": user_id, "ppId": pp_id}
-        # exclude_include = {"reports": 1}
-        # reports = db[pp_reports].find_one(look_up, exclude_include)
-        # return reports["reports"]
+        look_up = {"_id": ObjectId(pp_id)}
+        pp = db[pp_bank].find_one(look_up)
+
+        if pp:
+            if pp["scheduledResult"] > datetime.datetime.utcnow():
+                raise ResultNotAvailable(pp["scheduledResult"].isoformat())
+
         look_up = {"userId": user_id, "ppId": pp_id, "completed": True}
         reports = db[pp_session].find(look_up, {"report": 1})
         reports = [doc["report"] for doc in reports]
