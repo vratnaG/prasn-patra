@@ -78,9 +78,13 @@ class QuizProcessor:
             raise DoesNotExist
 
         look_up = {"userId": user_id, "ppId": pp_id, "completed": True}
-        reports = db[pp_session].find(look_up, {"report": 1})
-        reports = [doc["report"] for doc in reports]
-        return reports
+        reports = db[pp_session].find(look_up, {"report": 1, "_id": 1})
+        response = []
+        for doc in reports:
+            report = doc["report"]
+            report["sessionId"] = str(doc["_id"])
+            response.append(report)
+        return response
 
     def eval_quiz(self, user_id):
         total_score = 0
