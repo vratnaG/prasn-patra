@@ -29,10 +29,10 @@ async def submit_quiz_quizshelf(user_id, quiz_id, answers: CandidateResponse):
     return quiz.eval_quiz(user_id)
 
 
-@router.post("/user/{source_user_id}/prasn-patra/{quiz_id}/evaluate/", dependencies=[Depends(user_authenticate)])
-async def get_reports(source_user_id, quiz_id, user: UserId):
+@router.post("/user/{user_id}/prasn-patra/{quiz_id}/evaluate/", dependencies=[Depends(user_authorize)])
+async def get_reports(user_id, quiz_id, user: UserId):
     try:
-        result = QuizProcessor.get_report_for_source(source_user_id, quiz_id, user.userId)
+        result = QuizProcessor.get_report_for_source(user_id, quiz_id, user.userId)
         return result
     except ResultNotAvailable as e:
         return JSONResponse(status_code=409, content=str(e))
