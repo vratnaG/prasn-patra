@@ -217,3 +217,7 @@ class CandidateResponse(BaseModel):
     sessionId: str
     startedAt: datetime
     response: dict
+
+
+class UserId(BaseModel):
+    userId: str

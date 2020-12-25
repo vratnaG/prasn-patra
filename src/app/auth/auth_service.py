@@ -174,6 +174,8 @@ def user_authorize(user_id, Authorize: AuthJWT = Depends()):
 def user_authenticate(source_user_id, Authorize: AuthJWT = Depends()):
     Authorize.jwt_required()
     master_user = Authorize.get_jwt_subject()
+    logger.info(master_user)
+    logger.info(source_user_id)
     if master_user != source_user_id:
         raise HTTPException(status_code=401, detail="user profile not found")
 

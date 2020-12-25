@@ -7,7 +7,7 @@ import json
 from src.app.connections import db
 from bson import ObjectId
 from src.app.utils.mongo_utils import refactor_object_id
-from ..exceptions.service_exceptions import ResultNotAvailable
+from ..exceptions.service_exceptions import ResultNotAvailable, DoesNotExist
 
 
 pp_bank = "prasn_patra"
@@ -62,6 +62,20 @@ class QuizProcessor:
         if pp:
             if pp["scheduledResult"] > datetime.datetime.utcnow():
                 raise ResultNotAvailable(pp["scheduledResult"].isoformat())
+
+        look_up = {"userId": user_id, "ppId": pp_id, "completed": True}
+        reports = db[pp_session].find(look_up, {"report": 1})
+        reports = [doc["report"] for doc in reports]
+        return reports
+
+    @classmethod
+    def get_report_for_source(self, source_user, pp_id, user_id):
+
+        look_up = {"_id": ObjectId(pp_id), "userId": source_user}
+        pp = db[pp_bank].find_one(look_up)
+
+        if pp:
+            raise DoesNotExist
 
         look_up = {"userId": user_id, "ppId": pp_id, "completed": True}
         reports = db[pp_session].find(look_up, {"report": 1})
