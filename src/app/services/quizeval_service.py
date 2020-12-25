@@ -74,7 +74,7 @@ class QuizProcessor:
         look_up = {"_id": ObjectId(pp_id), "userId": source_user}
         pp = db[pp_bank].find_one(look_up)
 
-        if pp:
+        if not pp:
             raise DoesNotExist
 
         look_up = {"userId": user_id, "ppId": pp_id, "completed": True}
