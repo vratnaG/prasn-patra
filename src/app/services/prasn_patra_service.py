@@ -292,8 +292,8 @@ class PrasnPatraService:
 
         if not pp_exist:
             raise DoesNotExist
-        look_up = {"ppId": pp_id}
-        exclude_include = {"initiatedAt": 1}
+        look_up = {"ppId": pp_id, }
+        exclude_include = {"initiatedAt": 1, "completed": 1}
         if pp_exist["protected"]:
             exclude_include["userId"] = 1
 
