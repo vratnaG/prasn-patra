@@ -21,7 +21,7 @@ class DataType(str, Enum):
     image = 'image'
     text = 'text'
     video = 'video'
-    md_tex = 'md_tex'
+    md_tex = 'md_katex'
 
 
 class UpdatePolicy(str, Enum):
